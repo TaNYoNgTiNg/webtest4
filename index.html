@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>與脈 — 山守人，人守山｜臺灣五大山脈神話敘事與龍鱗裝專題</title>
+  <meta name="description" content="《與脈》以臺灣五大山脈為核心，結合東方神話插畫、傳統龍鱗裝卷軸與山林生態保育理念，傳達「山守人，人守山」的共生精神。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 無障礙快速跳轉 -->
+  <a href="#app-main" class="skip-link">跳至主要內容</a>
+
+  <!-- 宣紙紋理濾鏡 -->
+  <svg class="svg-defs" aria-hidden="true">
+    <filter id="paper-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.032" />
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <div class="paper-overlay" aria-hidden="true"></div>
+
+  <!-- 頂部固定導覽列 -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#story" class="brand" data-nav="story" aria-label="與脈 回到故事頁">
+        <img class="brand-logo" src="logo/logo.webp" alt="與脈 MOUNTAIN" />
+      </a>
+
+      <nav class="main-nav" aria-label="主導覽列">
+        <button class="nav-btn is-active" type="button" data-nav="story" aria-current="page">
+          <span class="nav-num" aria-hidden="true">壹</span>
+          <span class="nav-label">故事</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="characters">
+          <span class="nav-num" aria-hidden="true">貳</span>
+          <span class="nav-label">角色介紹</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="works">
+          <span class="nav-num" aria-hidden="true">參</span>
+          <span class="nav-label">作品展示</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-main" tabindex="-1">
+    <!-- ==================== 頁面一：故事（預設首頁） ==================== -->
+    <section id="page-story" class="page-view is-active" aria-labelledby="story-hero-title">
+      <!-- 編輯式不對稱卷首 -->
+      <div class="story-hero" id="story-hero">
+        <div class="hero-mountains" aria-hidden="true">
+          <svg class="mtn-layer mtn-far" data-parallax="0.1" viewBox="0 0 1440 460" preserveAspectRatio="none">
+            <path d="M0,460 L0,290 Q180,140 370,230 T760,155 T1140,210 T1440,120 L1440,460 Z" fill="rgba(62,125,122,0.16)" />
+          </svg>
+          <svg class="mtn-layer mtn-mid" data-parallax="0.2" viewBox="0 0 1440 460" preserveAspectRatio="none">
+            <path d="M0,460 L0,330 Q230,200 460,285 T900,195 T1260,275 L1440,220 L1440,460 Z" fill="rgba(43,75,72,0.26)" />
+          </svg>
+          <svg class="mtn-layer mtn-near" data-parallax="0.3" viewBox="0 0 1440 460" preserveAspectRatio="none">
+            <path d="M0,460 L0,365 Q240,275 510,340 T1020,285 T1440,335 L1440,460 Z" fill="#2B4B48" />
+          </svg>
+          <div class="hero-mist"></div>
+        </div>
+
+        <div class="hero-editorial container">
+          <div class="hero-copy-col">
+            <p class="eyebrow">龍鱗裝奇幻敘事・臺灣五大山脈專題</p>
+            <h2 class="hero-kicker">當山脈的傷痕化作記憶，<br />人與自然重新立下守護契約。</h2>
+            <p class="hero-lead">
+              臺灣五大山脈形塑島嶼地貌、涵養水源並抵禦無數風雨；然而極端氣候與板塊震動，正讓山林佈滿裂痕。
+              跟隨一位誤入深山岩洞的獵人，展開十五頁龍鱗畫卷，走進百年地質記憶與生態修復的共生旅程。
+            </p>
+            <div class="hero-actions">
+              <button class="btn-primary" type="button" id="btn-start-scroll">
+                <span>展開十五頁畫卷</span>
+                <svg class="icon-inline" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 4v12m0 0l-4.5-4.5M10 16l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="btn-ghost" type="button" data-nav="characters">認識五脈守護神</button>
+            </div>
+            <div class="hero-metrics" aria-label="故事卷軸概要">
+              <div>
+                <span class="metric-num">15</span>
+                <span class="metric-label">龍鱗分鏡頁</span>
+              </div>
+              <div>
+                <span class="metric-num">05</span>
+                <span class="metric-label">山脈守護神</span>
+              </div>
+              <div>
+                <span class="metric-num">04</span>
+                <span class="metric-label">敘事篇章</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-calligraphy-col">
+            <div class="calligraphy-frame">
+              <p class="hero-vertical-poem">「與」為連結共存，「脈」為山河脈動。</p>
+              <h1 id="story-hero-title" class="hero-title">與脈</h1>
+              <div class="seal-badge">山守人・人守山</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 龍鱗篇章導覽列 -->
+      <div class="act-sticky-bar" id="act-sticky-bar">
+        <div class="container act-bar-inner" id="act-nav-list" role="navigation" aria-label="故事篇章跳轉">
+          <!-- 由 app.js 動態填入四幕跳轉按鈕 -->
+        </div>
+      </div>
+
+      <!-- 第一幕 → 撥開迷霧穿越 → 第二幕：一鏡到底互動視差長卷 -->
+      <section class="scene-track story-act-band" id="act-1" data-act-mood="scrolly" aria-label="第一幕至第二幕互動視差長卷">
+        <!-- 第二幕錨點（供頂部篇章導覽精準跳轉至撥霧後的第二幕） -->
+        <div id="act-2-entry" class="scrolly-anchor" aria-hidden="true"></div>
+
+        <div class="sticky-camera">
+          <!-- ========== 第一幕圖層群組（scene/scene-1/） ========== -->
+          <div class="scene-group scene-1-group" id="scene-1-group">
+            <img src="scene/scene-1/bg.png" alt="第一幕遠山流雲與彩帶" class="parallax-layer s1-bg" />
+            <img src="scene/scene-1/mg.png" alt="沉睡中的山脈巨靈老者" class="parallax-layer s1-mg" />
+            <canvas id="spirit-particles" aria-hidden="true"></canvas>
+            <img src="scene/scene-1/fg-1.png" alt="左側前景青翠山坡" class="parallax-layer s1-fg-left" />
+            <img src="scene/scene-1/fg-2.png" alt="右側前景苔蘚山坡與古石" class="parallax-layer s1-fg-right" />
+          </div>
+
+          <!-- ========== 第二幕圖層群組（scene/scene-2/） ========== -->
+          <div class="scene-group scene-2-group" id="scene-2-group">
+            <img src="scene/scene-2/3-BG.png" alt="第二幕雲海群峰與金色光暈" class="parallax-layer s2-bg" loading="lazy" />
+            <img src="scene/scene-2/3-MG.png" alt="右側峭壁古木枝葉" class="parallax-layer s2-mg" loading="lazy" />
+            <img src="scene/scene-2/3-FG.png" alt="手持法杖遠望群山的旅人背影" class="parallax-layer s2-fg" loading="lazy" />
+          </div>
+
+          <!-- ========== 撥開迷霧穿越轉場層（中式金線卷雲＋迷霧粒子，純 GPU 零濾鏡延遲） ========== -->
+          <div class="mist-portal-layer" id="mist-portal" aria-hidden="true">
+            <div class="mist-plume mist-center"></div>
+            <div class="mist-plume mist-left"></div>
+            <div class="mist-plume mist-right"></div>
+
+            <!-- 左側中式流雲祥雲 SVG -->
+            <svg class="chinese-cloud cloud-left" viewBox="0 0 680 540" fill="none" preserveAspectRatio="xMinYMid slice">
+              <defs>
+                <linearGradient id="cloudGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.96" />
+                  <stop offset="65%" stop-color="#E6ECE9" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#C8DAD5" stop-opacity="0.72" />
+                </linearGradient>
+                <linearGradient id="cloudGoldL" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#B99246" stop-opacity="0.75" />
+                  <stop offset="55%" stop-color="#E7CE8E" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#C9A65C" stop-opacity="0.55" />
+                </linearGradient>
+              </defs>
+              <!-- 赭紅流雲彩帶 -->
+              <path d="M-40 165 C60 115, 190 120, 290 168 C360 200, 445 190, 520 155 C445 215, 345 225, 255 192 C160 156, 55 162, -40 205 Z" fill="rgba(164, 75, 59, 0.24)" />
+              <!-- 主祥雲雲體 -->
+              <path d="M-30 95 C45 62, 130 68, 185 112 C228 84, 298 88, 336 132 C388 124, 448 148, 466 196 C524 202, 568 244, 558 296 C548 346, 492 372, 434 366 C402 416, 326 442, 258 424 C205 462, 118 468, 56 436 L-30 436 Z" fill="url(#cloudGradL)" stroke="url(#cloudGoldL)" stroke-width="2.2" />
+              <!-- 雲頭卷渦金線 -->
+              <path d="M185 112 C162 128, 158 158, 178 176 C198 194, 232 186, 238 164 C242 146, 224 134, 208 144" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
+              <path d="M336 132 C314 152, 314 188, 342 204 C368 218, 404 204, 406 178 C408 158, 386 146, 368 160" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
+              <path d="M466 196 C432 214, 424 256, 452 280 C478 302, 520 288, 522 258 C524 236, 498 224, 480 240" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
+              <!-- 下層疊雲 -->
+              <path d="M-20 325 C48 282, 140 286, 198 326 C252 296, 334 306, 368 358 C422 364, 456 410, 438 456 C418 504, 348 522, 286 508 L-20 508 Z" fill="rgba(250, 246, 236, 0.88)" stroke="url(#cloudGoldL)" stroke-width="1.8" />
+              <path d="M198 326 C174 344, 174 378, 202 392 C228 404, 260 390, 260 366 C260 348, 240 340, 226 352" stroke="url(#cloudGoldL)" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+
+            <!-- 右側中式流雲祥雲 SVG -->
+            <svg class="chinese-cloud cloud-right" viewBox="0 0 680 540" fill="none" preserveAspectRatio="xMaxYMid slice">
+              <defs>
+                <linearGradient id="cloudGradR" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.96" />
+                  <stop offset="65%" stop-color="#E6ECE9" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#C8DAD5" stop-opacity="0.72" />
+                </linearGradient>
+                <linearGradient id="cloudGoldR" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#B99246" stop-opacity="0.75" />
+                  <stop offset="55%" stop-color="#E7CE8E" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#C9A65C" stop-opacity="0.55" />
+                </linearGradient>
+              </defs>
+              <!-- 赭紅流雲彩帶 -->
+              <path d="M720 145 C620 100, 490 112, 390 162 C320 198, 235 190, 160 158 C235 218, 335 228, 425 194 C520 158, 625 162, 720 195 Z" fill="rgba(164, 75, 59, 0.24)" />
+              <!-- 主祥雲雲體 -->
+              <path d="M710 85 C635 55, 550 64, 495 108 C452 80, 382 86, 344 130 C292 122, 232 146, 214 196 C156 204, 112 246, 122 298 C132 348, 188 374, 246 368 C278 418, 354 444, 422 426 C475 464, 562 470, 624 438 L710 438 Z" fill="url(#cloudGradR)" stroke="url(#cloudGoldR)" stroke-width="2.2" />
+              <!-- 雲頭卷渦金線 -->
+              <path d="M495 108 C518 124, 522 154, 502 172 C482 190, 448 182, 442 160 C438 142, 456 130, 472 140" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
+              <path d="M344 130 C366 150, 366 186, 338 202 C312 216, 276 202, 274 176 C272 156, 294 144, 312 158" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
+              <path d="M214 196 C248 214, 256 256, 228 280 C202 302, 160 288, 158 258 C156 236, 182 224, 200 240" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
+              <!-- 下層疊雲 -->
+              <path d="M700 320 C632 278, 540 282, 482 322 C428 292, 346 304, 312 356 C258 362, 224 408, 242 454 C262 502, 332 520, 394 506 L700 506 Z" fill="rgba(250, 246, 236, 0.88)" stroke="url(#cloudGoldR)" stroke-width="1.8" />
+              <path d="M482 322 C506 340, 506 374, 478 388 C452 400, 420 386, 420 362 C420 344, 440 336, 454 348" stroke="url(#cloudGoldR)" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+
+            <!-- 迷霧微粒與金砂水霧粒子畫布 -->
+            <canvas id="mist-particles"></canvas>
+          </div>
+
+          <!-- ========== 隨滾動浮現的兩幕敘事文字 ========== -->
+          <div class="scrolly-text-container">
+            <div class="scrolly-text-block" id="act1-text1">
+              <span class="scrolly-eyebrow">壹・太古隆起｜龍鱗裝 第 01 / 15 頁</span>
+              <h2>雲深不知處・巨靈初現</h2>
+              <p>遠古時代臺灣經板塊碰撞隆起，五大山脈化身為高大的山脈巨靈。千載流雲掠過蒼翠群峰，沉睡的山神在呼吸吐納間，與天地靈氣化為一體，靜靜守護土地。</p>
+              <span class="scrolly-science-pill">板塊運動・歐亞板塊與菲律賓海板塊碰撞隆起</span>
+            </div>
+
+            <div class="scrolly-text-block" id="act1-text2">
+              <span class="scrolly-eyebrow">壹・山靈守土｜龍鱗裝 第 02 / 15 頁</span>
+              <h2>張臂擋災・傷痕累累</h2>
+              <p>數百年來強震與颱風肆虐，五位山靈張開雙臂為村落抵禦災害，攔截狂風暴雨並承接地震應力，龐大身軀上因此留下無數深刻傷痕。</p>
+              <span class="scrolly-science-pill">防災地理・高山具天然水氣攔截與抗震屏障功能</span>
+            </div>
+
+            <div class="scrolly-text-block scrolly-text-right" id="act2-text1">
+              <span class="scrolly-eyebrow">貳・撥霧入山｜龍鱗裝 第 03 / 15 頁</span>
+              <h2>群峰雲海・踏入深山</h2>
+              <p>穿過層層迷霧，旅人佇立於峭壁古木之側，凝望無邊雲海與連綿群峰。風起雲湧之間，一場突如其來的山洪驟雨即將揭開山脈百年的深層記憶。</p>
+              <span class="scrolly-science-pill">山區水文・陡坡地形與集中強降雨極易引發山洪</span>
+            </div>
+          </div>
+
+          <div class="scrolly-scroll-cue" id="act1-scroll-cue" aria-hidden="true">
+            <span>向下滾動・撥霧入山</span>
+            <span class="cue-line"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二幕至第四幕：龍鱗裝故事卷軸（鱗頁 03 — 15） -->
+      <div class="story-acts-wrapper" id="story-acts-container">
+        <!-- 由 app.js 動態渲染 -->
+      </div>
+
+      <!-- 真實山林災害與生態工法對照 -->
+      <section class="eco-section" aria-labelledby="eco-heading">
+        <div class="container">
+          <div class="section-heading">
+            <span class="heading-seal" aria-hidden="true">考據</span>
+            <div>
+              <p class="eyebrow">從奇幻敘事回到真實土地</p>
+              <h2 id="eco-heading">山脈傷痕與自然生態工法</h2>
+            </div>
+          </div>
+          <div class="eco-grid" id="eco-cases-grid">
+            <!-- 由 app.js 動態渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 卷尾引導 -->
+      <section class="next-page-banner">
+        <div class="container next-banner-inner">
+          <div>
+            <p class="eyebrow">續卷・五脈人物誌</p>
+            <h3>走近故事中的五位山脈守護神</h3>
+          </div>
+          <button class="btn-primary" type="button" data-nav="characters">
+            <span>前往角色介紹</span>
+            <svg class="icon-inline" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== 頁面二：角色介紹 ==================== -->
+    <section id="page-characters" class="page-view" aria-labelledby="characters-heading">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <p class="eyebrow">認識山脈守護神・五脈人物誌</p>
+            <h1 id="characters-heading">五大山脈擬人守護者</h1>
+            <p class="banner-desc">
+              依據臺灣五大山脈的地質年代、海拔高度、岩層結構與特有生態，轉化為五位性格鮮明的東方神話守護神。
+            </p>
+          </div>
+          <div class="banner-vertical-tag" aria-hidden="true">五脈聚靈</div>
+        </div>
+      </div>
+
+      <div class="container characters-workspace">
+        <!-- 五脈縮圖畫廊切換列 -->
+        <div class="char-gallery-nav" id="char-tabs" role="tablist" aria-label="選擇山脈守護神（可使用方向鍵切換）">
+          <!-- 由 app.js 動態渲染 -->
+        </div>
+
+        <!-- 角色全幅畫廊主展區 -->
+        <div class="char-stage" id="char-stage" role="tabpanel" aria-live="polite">
+          <!-- 由 app.js 動態渲染 -->
+        </div>
+
+        <!-- 五大山脈層峰海拔對照 -->
+        <div class="altitude-panel">
+          <div class="altitude-header">
+            <div>
+              <p class="eyebrow">地勢身量對照</p>
+              <h3>五大山脈最高海拔剪影</h3>
+            </div>
+            <span class="altitude-hint">點擊山峰切換守護神</span>
+          </div>
+          <div class="altitude-peaks" id="altitude-bars">
+            <!-- 由 app.js 動態渲染 -->
+          </div>
+        </div>
+      </div>
+
+      <section class="next-page-banner">
+        <div class="container next-banner-inner">
+          <div>
+            <p class="eyebrow">續卷・實體裝幀與文創</p>
+            <h3>欣賞《與脈》龍鱗裝卷軸與五脈衍生周邊</h3>
+          </div>
+          <button class="btn-primary" type="button" data-nav="works">
+            <span>前往作品展示</span>
+            <svg class="icon-inline" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== 頁面三：作品展示 ==================== -->
+    <section id="page-works" class="page-view" aria-labelledby="works-heading">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <p class="eyebrow">五脈映像・實體裝幀與周邊規劃</p>
+            <h1 id="works-heading">作品展示</h1>
+            <p class="banner-desc">
+              以東方傳統「龍鱗裝」為核心載體，延伸設計五邊形壓克力護身符與角色書籤，建構完整的敘事與典藏系統。
+            </p>
+          </div>
+          <div class="banner-vertical-tag" aria-hidden="true">龍鱗典藏</div>
+        </div>
+      </div>
+
+      <!-- 區塊一：龍鱗裝卷軸互動展演 -->
+      <section class="works-section container">
+        <div class="section-heading">
+          <span class="heading-seal" aria-hidden="true">主冊</span>
+          <div>
+            <p class="eyebrow">實體傳統裝幀載體</p>
+            <h2>《與脈》龍鱗裝卷軸</h2>
+          </div>
+        </div>
+
+        <div class="scroll-showcase-card">
+          <div class="scroll-simulator-stage">
+            <div class="scroll-sim-header">
+              <div class="sim-preset-group" role="group" aria-label="卷軸展開預設模式">
+                <button type="button" class="sim-preset-btn" data-spread="12">收合卷軸</button>
+                <button type="button" class="sim-preset-btn is-active" data-spread="65">錯落翻閱</button>
+                <button type="button" class="sim-preset-btn" data-spread="100">全景展開</button>
+              </div>
+              <div class="sim-controls">
+                <label for="scale-unroll-range" class="sim-state-label" id="sim-state-label">展開度 65%</label>
+                <input type="range" id="scale-unroll-range" min="10" max="100" value="65" />
+              </div>
+            </div>
+
+            <div class="dragon-scroll-viewport" id="dragon-scroll-viewport">
+              <div class="scroll-rod rod-left" aria-hidden="true"></div>
+              <div class="scroll-scales-track" id="scroll-scales-track">
+                <!-- 15 片錯落鱗頁由 app.js 動態生成 -->
+              </div>
+              <div class="scroll-rod rod-right" aria-hidden="true"></div>
+            </div>
+
+            <div class="sim-live-readout" id="sim-live-readout" aria-live="polite">
+              移至或點擊任一片鱗頁，可查看對應故事標題並跳轉閱讀；完全鋪平後拼合成 110×42cm 全景畫卷。
+            </div>
+          </div>
+
+          <div class="scroll-details-grid">
+            <div class="scroll-desc-box">
+              <h3>裝幀概念與閱讀體驗</h3>
+              <p id="scroll-description"></p>
+            </div>
+            <dl class="spec-list" id="scroll-specs">
+              <!-- 由 app.js 動態渲染 -->
+            </dl>
+          </div>
+        </div>
+
+        <!-- 色彩規劃色票展示 -->
+        <div class="palette-strip">
+          <div class="palette-title-col">
+            <p class="eyebrow">視覺色彩規劃</p>
+            <h3>東方古典山林色票</h3>
+            <p>放棄高飽和現代色彩，以低彩度沉穩色調傳遞山林、岩層與古卷質地。</p>
+          </div>
+          <div class="palette-swatches" id="palette-swatches">
+            <!-- 由 app.js 動態渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊二：衍生文創周邊 -->
+      <section class="works-section works-merch-bg">
+        <div class="container">
+          <div class="section-heading">
+            <span class="heading-seal" aria-hidden="true">周邊</span>
+            <div>
+              <p class="eyebrow">延伸陪伴意象</p>
+              <h2>衍生文創周邊設計</h2>
+            </div>
+          </div>
+
+          <div class="merch-block" id="merch-talisman"></div>
+          <div class="merch-block merch-block-reverse" id="merch-bookmark"></div>
+        </div>
+      </section>
+
+      <!-- 區塊三：專題製作團隊 -->
+      <section class="credits-section container">
+        <div class="credits-card">
+          <div class="credits-seal" aria-hidden="true">與脈</div>
+          <div class="credits-body">
+            <p class="eyebrow" id="credits-dept"></p>
+            <h3>創作團隊與指導資訊</h3>
+            <p class="credits-courses" id="credits-courses"></p>
+            <div class="credits-meta">
+              <div>
+                <span class="meta-label">指導老師</span>
+                <span class="meta-value" id="credits-advisor"></span>
+              </div>
+              <div>
+                <span class="meta-label">組員名單</span>
+                <span class="meta-value" id="credits-members"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-seal small" aria-hidden="true">脈</span>
+        <span>《與脈》整合設計專題 — 山守人，人守山</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" data-nav="story">故事</button>
+        <button type="button" data-nav="characters">角色介紹</button>
+        <button type="button" data-nav="works">作品展示</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 故事頁右下角自動捲動控制列 -->
+  <div class="autoscroll-dock is-visible" id="autoscroll-dock" role="region" aria-label="自動捲動閱讀控制">
+    <button type="button" class="autoscroll-btn" id="btn-autoscroll" aria-pressed="false">
+      <svg class="autoscroll-icon icon-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M6.5 4.8a.8.8 0 0 1 1.22-.68l8.1 5.2a.8.8 0 0 1 0 1.36l-8.1 5.2a.8.8 0 0 1-1.22-.68V4.8z" />
+      </svg>
+      <svg class="autoscroll-icon icon-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <rect x="5" y="4" width="3.5" height="12" rx="1" />
+        <rect x="11.5" y="4" width="3.5" height="12" rx="1" />
+      </svg>
+      <span id="autoscroll-label">自動捲動</span>
+    </button>
+    <button type="button" class="autoscroll-speed-btn" id="btn-autoscroll-speed" aria-label="切換自動捲動速度">1x</button>
+  </div>
+
+  <!-- 引入 GSAP, ScrollTrigger 與 Lenis 平滑慣性滾動 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.2/dist/lenis.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

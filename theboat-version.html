@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>與脈｜山守人，人守山 — 互動水墨繪本與山脈知識庫</title>
+  <meta name="description" content="《與脈》整合設計專題：以臺灣五大山脈為核心，結合龍鱗裝東方神話繪本敘事、擬人守護神與地質生態工法知識庫，傳達「山守人，人守山」共生理念。" />
+
+  <!-- Google Fonts: Narrative Serif (Plantin Infant substitute) + Brush Display (Hand of Huynh substitute) + UI Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;600;700&family=Yuji+Syuku&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="theboat-version.css" />
+</head>
+<body data-theme="storm" class="is-preloading">
+
+  <!-- Hidden SVG Filters for Organic Hand-Painted Ink Borders -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="ink-rough" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Global Ambient Rain / Mountain Mist Canvas (Active on Storm Chapters & Preloader) -->
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <!-- Desktop Deckle Ink Viewport Frame (Mirrors The Boat html.desktop #app-container:after) -->
+  <div class="viewport-deckle-frame" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       PRELOADER / ENTRY GATE (Mirrors The Boat #preloader-container)
+       ========================================================= -->
+  <div id="preloader" class="preloader" role="dialog" aria-modal="true" aria-label="進入《與脈》互動畫卷">
+    <div class="preloader-inner">
+      <p class="preloader-kicker">115 學年度 視覺傳達設計系 整合設計專題</p>
+      <h1 class="preloader-title brush-text">與 脈</h1>
+      <p class="preloader-subtitle">山守人，人守山</p>
+      <button id="btn-enter" class="preloader-enter-btn" type="button">
+        <span class="enter-text brush-text">點擊展開畫卷</span>
+        <span class="enter-sub">CLICK TO BEGIN</span>
+      </button>
+    </div>
+    <div class="preloader-headphones" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 36v-4a20 20 0 0 1 40 0v4" />
+        <rect x="8" y="34" width="10" height="18" rx="4" />
+        <rect x="46" y="34" width="10" height="18" rx="4" />
+      </svg>
+      <span>建議配戴耳機・開啟山林雨聲體驗</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FIXED CHROME: RIGHT TORN-INK CHAPTER RAIL (#chapter-nav)
+       ========================================================= -->
+  <nav id="chapter-nav" class="chapter-nav" aria-label="章節導覽">
+    <div class="chapter-nav-strip" aria-hidden="true"></div>
+    <ul class="chapter-nav-list">
+      <li>
+        <a href="#chapter-1" class="chapter-dot is-active" data-chapter="1" title="第一章：序・太古隆起">
+          <span class="chapter-box" style="--rot: 175deg"></span>
+          <span class="chapter-num">1</span>
+          <span class="chapter-tip">壹・太古隆起</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chapter-2" class="chapter-dot" data-chapter="2" title="第二章：劫・暴雨傷痕">
+          <span class="chapter-box" style="--rot: 66deg"></span>
+          <span class="chapter-num">2</span>
+          <span class="chapter-tip">貳・暴雨傷痕</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chapter-3" class="chapter-dot" data-chapter="3" title="第三章：契・聖境共生">
+          <span class="chapter-box" style="--rot: 176deg"></span>
+          <span class="chapter-num">3</span>
+          <span class="chapter-tip">參・聖境共生</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chapter-4" class="chapter-dot" data-chapter="4" title="第四章：靈・五脈人物誌">
+          <span class="chapter-box" style="--rot: 224deg"></span>
+          <span class="chapter-num">4</span>
+          <span class="chapter-tip">肆・五脈人物誌</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chapter-5" class="chapter-dot" data-chapter="5" title="第五章：脈・山脈基因庫">
+          <span class="chapter-box" style="--rot: 331deg"></span>
+          <span class="chapter-num">5</span>
+          <span class="chapter-tip">伍・山脈基因庫</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chapter-6" class="chapter-dot" data-chapter="6" title="第六章：卷・五脈映像">
+          <span class="chapter-box" style="--rot: 154deg"></span>
+          <span class="chapter-num">6</span>
+          <span class="chapter-tip">陸・五脈映像</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- =========================================================
+       FIXED CHROME: BOTTOM-LEFT CONTROLS & WATERMARK (#footer-controls)
+       ========================================================= -->
+  <div id="footer-controls" class="footer-controls">
+    <div class="control-group" role="group" aria-label="閱讀輔助控制">
+      <label class="ink-toggle">
+        <input type="checkbox" id="toggle-sound" />
+        <span class="ink-checkbox" aria-hidden="true"></span>
+        <span class="ink-toggle-label">SOUND 音效</span>
+      </label>
+      <label class="ink-toggle">
+        <input type="checkbox" id="toggle-autoscroll" />
+        <span class="ink-checkbox" aria-hidden="true"></span>
+        <span class="ink-toggle-label">AUTO SCROLL 自動捲動</span>
+      </label>
+      <label class="ink-toggle">
+        <input type="checkbox" id="toggle-fullscreen" />
+        <span class="ink-checkbox" aria-hidden="true"></span>
+        <span class="ink-toggle-label">FULL SCREEN 全螢幕</span>
+      </label>
+    </div>
+    <a href="#hero" class="brand-watermark" aria-label="回到頂部">
+      <img src="logo/logo.webp" alt="與脈標誌" />
+    </a>
+  </div>
+
+  <!-- =========================================================
+       FIXED CHROME: BOTTOM PROJECT CREDIT BAR (#project-footer)
+       ========================================================= -->
+  <footer id="project-footer" class="project-footer">
+    <div class="project-footer-left">
+      <a href="#chapter-1">專題理念</a>
+      <a href="#chapter-4">五脈守護神</a>
+      <a href="#chapter-5">地質與工法</a>
+      <a href="#chapter-6">龍鱗裝周邊</a>
+    </div>
+    <div class="project-footer-right">
+      <span>《與脈》115 學年度視覺傳達設計系整合設計專題｜指導老師：陳合成</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MAIN SCROLL-DRIVEN GRAPHIC NOVEL STAGE
+       ========================================================= -->
+  <main id="story-stage">
+
+    <!-- HERO / LANDING SCREEN (Storm Dark) -->
+    <section id="hero" class="hero-section" data-theme-section="storm" data-chapter-section="1">
+      <div class="hero-parallax-bg" aria-hidden="true">
+        <svg class="hero-mountains-svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice">
+          <!-- Distant mist peak -->
+          <path class="mtn-layer mtn-far" data-parallax="0.12"
+            d="M0,470 Q180,310 340,390 T720,300 T1110,360 T1440,290 L1440,720 L0,720 Z" />
+          <!-- Mid ridge (Jade & Central range silhouette) -->
+          <path class="mtn-layer mtn-mid" data-parallax="0.24"
+            d="M0,540 L190,410 L310,455 L520,320 L680,420 L890,275 L1080,410 L1270,350 L1440,460 L1440,720 L0,720 Z" />
+          <!-- Foreground dark ink ridge -->
+          <path class="mtn-layer mtn-near" data-parallax="0.38"
+            d="M0,610 Q240,510 470,585 T980,535 T1440,580 L1440,720 L0,720 Z" />
+        </svg>
+        <div class="hero-mist-wash"></div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-badges" aria-label="專題關鍵標記">
+          <div class="laurel-badge">
+            <span>臺灣五大山脈</span>
+            <strong>地質與氣候考據</strong>
+          </div>
+          <div class="laurel-badge">
+            <span>傳統裝幀美學</span>
+            <strong>龍鱗裝 15 頁卷軸</strong>
+          </div>
+          <div class="laurel-badge">
+            <span>東方古典神話</span>
+            <strong>五脈擬人守護神</strong>
+          </div>
+          <div class="laurel-badge">
+            <span>近自然修復</span>
+            <strong>生態工法知識庫</strong>
+          </div>
+        </div>
+
+        <h1 class="hero-title brush-text">與 脈</h1>
+        <div class="hero-credits">
+          <p class="brush-text">山守人，人守山</p>
+          <p class="hero-credit-sub">臺灣五大山脈互動水墨繪本 ‧ 數位知識庫</p>
+          <p class="hero-credit-meta">陳勇霆・張家綺・蔣孟儒・謝嘉珊・郭慈芸　製作</p>
+        </div>
+
+        <a href="#chapter-1" class="scroll-cue" aria-label="向下滑動開始閱讀">
+          <span class="brush-text">SCROLL</span>
+          <svg class="scroll-arrow" width="28" height="44" viewBox="0 0 28 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M14 4 L14 36 M6 28 L14 38 L22 28" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 1: 序・太古隆起 (Storm Dark)
+         ======================================================= -->
+    <section id="chapter-1" class="story-chapter chapter-storm" data-theme-section="storm" data-chapter-section="1">
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 01</span>
+        <h2 class="chapter-title brush-text">序・太古隆起</h2>
+        <p class="chapter-lead">「與」代表連結與共存，「脈」象徵山脈與生命脈動。</p>
+      </div>
+
+      <div class="narrative-beat reveal-up">
+        <p class="text-md">臺灣五大山脈形塑島嶼地貌，涵養水源、孕育生態。</p>
+        <p class="text-sm muted-ink">大眾享受山林庇護的同時，卻常忽略極端氣候、板塊擠壓與強震為它留下的深層傷痕。</p>
+      </div>
+
+      <!-- Act 1 Layered Parallax Stage (Uses scene/scene-1/ bg, mg, fg-1, fg-2) -->
+      <div id="scene1-stage" class="scene1-stage reveal-up" data-parallax-stage aria-label="第一幕：太古隆起、山靈守土 互動視差畫卷">
+        <div class="scene1-viewport">
+          <img src="scene/scene-1/bg.png" alt="第一幕遠景：雲海與青綠山巒" class="scene1-layer layer-bg" data-depth="0.06" />
+          <img src="scene/scene-1/mg.png" alt="第一幕中景：中央山脈守護長者" class="scene1-layer layer-mg" data-depth="0.16" />
+          <img src="scene/scene-1/fg-1.png" alt="第一幕左前景：青綠岩坡" class="scene1-layer layer-fg1" data-depth="0.28" />
+          <img src="scene/scene-1/fg-2.png" alt="第一幕右前景：山岩祭石與紅絲" class="scene1-layer layer-fg2" data-depth="0.34" />
+          <span class="scene-page-badge">第一幕｜鱗頁 01 — 02</span>
+          <div class="scene1-caption-overlay">
+            <span class="brush-text">太古隆起・山靈守土</span>
+            <p>移動滑鼠或上下捲動，感受四層山脈畫卷景深</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Act 1 Narrative & Geological Science Cards (Scenes 01–02 from data.js) -->
+      <div id="ch1-scenes" class="scene-flow"></div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 2: 劫・暴雨與傷痕走馬燈 (Storm Dark + Ochre Red Scars)
+         ======================================================= -->
+    <section id="chapter-2" class="story-chapter chapter-storm chapter-disaster" data-theme-section="storm" data-chapter-section="2">
+      <div class="watercolor-wash wash-ochre" aria-hidden="true"></div>
+
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 02</span>
+        <h2 class="chapter-title brush-text">劫・傷痕走馬燈</h2>
+        <p class="chapter-lead">暴雨山洪驟降，獵人躲入幽暗岩洞，看見山脈數百年來的痛。</p>
+      </div>
+
+      <!-- Act 2 Layered Parallax Stage (Uses scene/scene-2/ 3-BG, 3-MG, 3-FG) -->
+      <div id="scene2-stage" class="scene1-stage reveal-up" data-parallax-stage aria-label="第二幕：獵人望山・傷痕走馬燈 互動視差畫卷">
+        <div class="scene1-viewport">
+          <img src="scene/scene-2/3-BG.png" alt="第二幕遠景：萬峰雲海與紅霞" class="scene1-layer layer-bg" data-depth="0.06" />
+          <img src="scene/scene-2/3-MG.png" alt="第二幕中景：右側懸崖古樹" class="scene1-layer layer-mg" data-depth="0.18" />
+          <img src="scene/scene-2/3-FG.png" alt="第二幕前景：持錫杖獵人望向群山" class="scene1-layer layer-fg1" data-depth="0.32" />
+          <span class="scene-page-badge">第二幕｜鱗頁 03 — 07</span>
+          <div class="scene1-caption-overlay">
+            <span class="brush-text">深山望脈・風雨欲來</span>
+            <p>移動滑鼠或上下捲動，感受三層山谷與人物景深</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hand-drawn Speech Bubble Intro (The Boat .bk-* pattern) -->
+      <div class="bubble-stage reveal-up">
+        <div class="comic-bubble bubble-left">
+          <p class="brush-text">雨勢太大了！山洪快沖下來了！</p>
+        </div>
+        <div class="comic-bubble bubble-right bubble-emphasis">
+          <p class="brush-text">這岩壁上的裂縫……竟然在發光？！</p>
+        </div>
+      </div>
+
+      <!-- Scenes 03–07: 3-Column Comic Spread & Panoramic Disaster Flashback -->
+      <div id="ch2-scenes" class="scene-flow"></div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 3: 契・純白聖境與共生 (Paper Frost White + Watercolor Washes)
+         ======================================================= -->
+    <section id="chapter-3" class="story-chapter chapter-paper" data-theme-section="paper" data-chapter-section="3">
+      <div class="watercolor-wash wash-teal-left" aria-hidden="true"></div>
+      <div class="watercolor-wash wash-ochre-right" aria-hidden="true"></div>
+
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 03</span>
+        <h2 class="chapter-title brush-text">契・聖境共生</h2>
+        <p class="chapter-lead">走馬燈消散，洞穴化為純白聖境，五脈守護神交付修復山林的智慧。</p>
+      </div>
+
+      <div class="narrative-beat reveal-up">
+        <p class="text-lg">「山守人，人守山。」</p>
+        <p class="text-sm">當人類以雙手回應大地的庇護，守護的契約便在翠苔與新苗間代代相傳。</p>
+      </div>
+
+      <!-- Scenes 08–15: Paper Spreads + Asymmetrical Vignettes -->
+      <div id="ch3-scenes" class="scene-flow"></div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 4: 靈・五脈人物誌 (Paper Frost White — Real Character Art)
+         ======================================================= -->
+    <section id="chapter-4" class="story-chapter chapter-paper" data-theme-section="paper" data-chapter-section="4">
+      <div class="watercolor-wash wash-pine-top" aria-hidden="true"></div>
+
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 04</span>
+        <h2 class="chapter-title brush-text">靈・五脈人物誌</h2>
+        <p class="chapter-lead">依據五大山脈之地質年代、海拔高度與特有生態，轉化為五位東方神話守護神。</p>
+      </div>
+
+      <!-- Interactive Character Selector Rail + Detailed Dossier -->
+      <div class="guardian-showcase reveal-up">
+        <div id="guardian-tabs" class="guardian-tabs" role="tablist" aria-label="選擇山脈守護神"></div>
+        <div id="guardian-dossier" class="guardian-dossier" role="tabpanel"></div>
+      </div>
+
+      <!-- 5-Card Gallery Overview (All 5 Real Character Portraits) -->
+      <div id="guardian-strip" class="guardian-strip reveal-up" aria-label="五大山脈守護神一覽"></div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 5: 脈・探索山脈基因庫 (Storm Dark — Geology & Eco-Engineering)
+         ======================================================= -->
+    <section id="chapter-5" class="story-chapter chapter-storm chapter-knowledge" data-theme-section="storm" data-chapter-section="5">
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 05</span>
+        <h2 class="chapter-title brush-text">脈・山脈基因庫</h2>
+        <p class="chapter-lead">以嚴謹的地質科學數據、垂直氣候帶與近自然生態工法，補足畫卷背後的真實考據。</p>
+      </div>
+
+      <!-- Sub-module A: 山脈履歷表 (Elevation Comparison Chart + Interactive Inspector) -->
+      <div class="knowledge-block reveal-up">
+        <div class="knowledge-head">
+          <span class="stamp-tag">子單元 01</span>
+          <h3 class="text-md">山脈履歷表・海拔與地質結構</h3>
+          <p class="text-xs muted-ink">點選任一山脈剖面柱狀，檢視其造山年代、代表岩層與垂直氣候植被帶。</p>
+        </div>
+
+        <div class="elevation-chart-wrap">
+          <div id="elevation-bars" class="elevation-bars" role="tablist" aria-label="五大山脈海拔比較"></div>
+          <div id="geology-detail" class="geology-detail"></div>
+        </div>
+      </div>
+
+      <!-- Sub-module B: 生態工法解析 (Disaster vs Eco-Engineering Restoration) -->
+      <div class="knowledge-block reveal-up">
+        <div class="knowledge-head">
+          <span class="stamp-tag stamp-ochre">子單元 02</span>
+          <h3 class="text-md">生態工法解析・從崩塌到修復</h3>
+          <p class="text-xs muted-ink">對照歷史極端氣候與地震災害，解析低衝擊生態工法如何協助山林恢復生機。</p>
+        </div>
+
+        <div id="eco-cases-grid" class="eco-cases-grid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         CHAPTER 6: 卷・五脈映像與文創周邊 (Paper Frost White -> Dark Credits)
+         ======================================================= -->
+    <section id="chapter-6" class="story-chapter chapter-paper" data-theme-section="paper" data-chapter-section="6">
+      <div class="watercolor-wash wash-teal-left" aria-hidden="true"></div>
+
+      <div class="chapter-header reveal-up">
+        <span class="chapter-label">CHAPTER 06</span>
+        <h2 class="chapter-title brush-text">卷・五脈映像</h2>
+        <p class="chapter-lead">實體傳統龍鱗裝卷軸 × 劇情連動護身符與角色書籤，達成線上線下整合體驗。</p>
+      </div>
+
+      <!-- Interactive Dragon-Scale Scroll (龍鱗裝 15 頁錯落展開示意) -->
+      <div class="scroll-artifact reveal-up">
+        <div class="scroll-artifact-header">
+          <div>
+            <span class="stamp-tag">實體載體</span>
+            <h3 class="text-md">《與脈》龍鱗裝卷軸</h3>
+            <p class="text-xs">底卷 110 × 42 cm・單一鱗頁 28 × 19 cm・共 15 頁錯落黏貼</p>
+          </div>
+          <button id="btn-toggle-scroll" class="ink-action-btn" type="button">展開全景鱗頁</button>
+        </div>
+
+        <div id="dragon-scale-deck" class="dragon-scale-deck" aria-label="龍鱗裝 15 頁鱗片展開互動示意"></div>
+        <p id="dragon-scale-caption" class="dragon-scale-caption text-xs">點選任一片鱗頁或上方按鈕，體驗龍鱗裝逐頁翻閱與全景展卷的層次感。</p>
+      </div>
+
+      <!-- Derivative Merchandise: Acrylic Talisman & Bookmarks -->
+      <div id="merch-showcase" class="merch-showcase reveal-up"></div>
+
+      <!-- Proposal Color System Swatches -->
+      <div class="palette-showcase reveal-up">
+        <h3 class="text-sm palette-title">東方神話色彩規劃</h3>
+        <div id="palette-grid" class="palette-grid"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         END CREDITS (Mirrors The Boat .end black serif credits)
+         ======================================================= -->
+    <section id="credits" class="end-credits" data-theme-section="storm" data-chapter-section="6">
+      <div class="end-credits-inner reveal-up">
+        <img src="logo/logo.webp" alt="與脈標誌" class="credits-logo" />
+        <h2 class="brush-text">與 脈</h2>
+        <p class="credits-tagline">山守人，人守山</p>
+
+        <div class="credits-divider" aria-hidden="true"></div>
+
+        <h3>115 學年度第 1 學期 視覺傳達設計系 整合設計專題</h3>
+        <p>品牌形象課群・創意圖文課群</p>
+
+        <h4>指導老師</h4>
+        <p><strong>陳合成</strong></p>
+
+        <h4>製作團隊</h4>
+        <p class="credits-members">
+          <span>陳勇霆</span><span>張家綺</span><span>蔣孟儒</span><span>謝嘉珊</span><span>郭慈芸</span>
+        </p>
+
+        <h4>參考資料來源</h4>
+        <p class="credits-refs">
+          中央氣象署地震測報中心、國家災害防救科技中心、農業部農村發展及水土保持署（無框架工法）、林業及自然保育署、玉山國家公園管理處（手作步道）、阿里山國家風景區管理處、交通部公路局、國立自然科學博物館、綠色和平臺灣環境教育調查。
+        </p>
+
+        <a href="#hero" class="ink-action-btn btn-light-outline">返回卷首 ↑</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="theboat-version.js"></script>
+</body>
+</html>

@@ -1,0 +1,1796 @@
+/* ==========================================================================
+   《與脈》— The Boat Inspired Interactive Sumi-e Graphic Novel Design System
+   Fuses DESIGN.md (sbs.com.au/theboat) with Proposal Palette:
+   黛綠 #2B4B48 | 青碧 #3E7D7A | 赭紅 #A44B3B | 霜白 #FAF8F5
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces & Ink Polarity */
+  --surface-storm: #070a09;
+  --surface-storm-deep: #0c1211;
+  --surface-paper: #faf8f5;
+  --ink-dark: #111514;
+  --ink-light: #faf8f5;
+
+  /* Proposal Palette & Accents */
+  --pine-green: #2b4b48;   /* 黛綠 */
+  --jade-teal: #3e7d7a;    /* 青碧 */
+  --ochre-red: #a44b3b;    /* 赭紅 */
+  --frost-white: #faf8f5;  /* 霜白 */
+  --chapter-gold: #e8a331; /* The Boat active chapter accent */
+
+  /* Chrome & Compliance Footer (Extracted from The Boat) */
+  --chrome-muted: #cccccc;
+  --footer-bg: #1b2024;
+  --footer-text: #9ba4ac;
+  --footer-link: #f1f2f3;
+
+  /* Active Theme Tokens */
+  --bg: var(--surface-storm);
+  --fg: var(--ink-light);
+  --fg-muted: rgba(250, 248, 245, 0.72);
+  --border-ink: rgba(250, 248, 245, 0.28);
+
+  /* Typography */
+  --font-serif: "Noto Serif TC", "EB Garamond", Georgia, serif;
+  --font-brush: "Yuji Syuku", "Ma Shan Zheng", "Noto Serif TC", serif;
+  --font-ui: "Noto Sans TC", "Roboto", system-ui, -apple-system, sans-serif;
+
+  /* Narrative Type Scale (Mirrors The Boat 18 / 23 / 32 / 42px) */
+  --text-xs: clamp(0.95rem, 1.1vw, 1.125rem);
+  --text-sm: clamp(1.15rem, 1.5vw, 1.4375rem);
+  --text-md: clamp(1.5rem, 2.4vw, 2rem);
+  --text-lg: clamp(2rem, 3.4vw, 2.625rem);
+
+  /* Spacing & Chrome */
+  --beat-gap: clamp(4.5rem, 11vh, 9.5rem);
+  --panel-gutter: clamp(1.1rem, 2.2vw, 2rem);
+  --footer-h: 44px;
+  --controls-h: 58px;
+}
+
+body[data-theme="storm"] {
+  --bg: var(--surface-storm);
+  --fg: var(--ink-light);
+  --fg-muted: rgba(250, 248, 245, 0.74);
+  --border-ink: rgba(250, 248, 245, 0.32);
+}
+
+body[data-theme="paper"] {
+  --bg: var(--surface-paper);
+  --fg: var(--ink-dark);
+  --fg-muted: rgba(17, 21, 20, 0.72);
+  --border-ink: rgba(17, 21, 20, 0.85);
+}
+
+/* Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  padding: 0 0 var(--footer-h) 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-serif);
+  line-height: 1.75;
+  overflow-x: hidden;
+  transition: background-color 0.85s ease, color 0.85s ease;
+}
+
+body.is-preloading {
+  overflow: hidden;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.brush-text {
+  font-family: var(--font-brush);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.text-xs { font-size: var(--text-xs); line-height: 1.65; }
+.text-sm { font-size: var(--text-sm); line-height: 1.6; }
+.text-md { font-size: var(--text-md); line-height: 1.45; }
+.text-lg { font-size: var(--text-lg); line-height: 1.25; }
+.muted-ink { color: var(--fg-muted); }
+
+/* ==========================================================================
+   GLOBAL RAIN CANVAS & DESKTOP DECKLE INK VIEWPORT FRAME
+   ========================================================================== */
+#rain-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.9s ease;
+}
+
+body[data-theme="paper"] #rain-canvas {
+  opacity: 0.06;
+}
+
+/* Deckle ink border around desktop viewport (mirrors The Boat 30px border-image) */
+.viewport-deckle-frame {
+  position: fixed;
+  inset: 0;
+  bottom: var(--footer-h);
+  z-index: 900;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 10px rgba(7, 10, 9, 0.92),
+    inset 0 0 28px 10px rgba(7, 10, 9, 0.38);
+}
+
+body[data-theme="paper"] .viewport-deckle-frame {
+  box-shadow:
+    inset 0 0 0 8px rgba(17, 21, 20, 0.88),
+    inset 0 0 18px 2px rgba(17, 21, 20, 0.14);
+}
+
+/* ==========================================================================
+   PRELOADER / ENTRY GATE (Mirrors The Boat #preloader-container)
+   ========================================================================== */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: radial-gradient(circle at 50% 42%, rgba(43, 75, 72, 0.34), #040606 72%);
+  color: var(--frost-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  color: rgba(250, 248, 245, 0.66);
+  margin: 0 0 1.25rem;
+}
+
+.preloader-title {
+  font-size: clamp(4.2rem, 11vw, 7.2rem);
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: 0.22em;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+}
+
+.preloader-subtitle {
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  letter-spacing: 0.42em;
+  color: rgba(250, 248, 245, 0.82);
+  margin: 0.85rem 0 2.6rem;
+}
+
+.preloader-enter-btn {
+  background: transparent;
+  color: var(--frost-white);
+  border: 2px solid rgba(250, 248, 245, 0.72);
+  padding: 0.9rem 2.6rem;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.preloader-enter-btn:hover,
+.preloader-enter-btn:focus-visible {
+  background: var(--ochre-red);
+  border-color: var(--ochre-red);
+  transform: scale(1.04);
+  outline: none;
+}
+
+.enter-text {
+  font-size: 1.45rem;
+  letter-spacing: 0.18em;
+}
+
+.enter-sub {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  opacity: 0.8;
+}
+
+.preloader-headphones {
+  position: absolute;
+  bottom: 9vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  color: rgba(250, 248, 245, 0.7);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+}
+
+/* ==========================================================================
+   FIXED CHROME: RIGHT TORN-INK CHAPTER RAIL (#chapter-nav)
+   Exact dimensions & state scales from The Boat DESIGN.md
+   ========================================================================== */
+.chapter-nav {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 460px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chapter-nav-strip {
+  position: absolute;
+  inset: 0;
+  background: #080a0a;
+  clip-path: polygon(
+    22% 0%, 100% 2%, 100% 98%, 18% 100%,
+    6% 88%, 14% 74%, 4% 58%, 12% 40%, 3% 24%, 14% 11%
+  );
+  filter: url(#ink-rough);
+  opacity: 0.95;
+}
+
+.chapter-nav-list {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-dot {
+  position: relative;
+  width: 38px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--frost-white);
+  opacity: 0.36;
+  transform: scale(0.75);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.chapter-dot:hover {
+  opacity: 1;
+  transform: scale(0.9);
+}
+
+.chapter-dot.is-active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.chapter-num {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-brush);
+  font-size: 1.05rem;
+}
+
+/* Rotated active chapter brush square (The Boat selected@2x.png behavior) */
+.chapter-box {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--chapter-gold);
+  opacity: 0;
+  transform: rotate(var(--rot, 0deg)) scale(0.8);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  filter: url(#ink-rough);
+}
+
+.chapter-dot.is-active .chapter-box {
+  opacity: 1;
+  transform: rotate(var(--rot, 0deg)) scale(1);
+}
+
+.chapter-tip {
+  position: absolute;
+  right: 46px;
+  white-space: nowrap;
+  background: rgba(11, 14, 13, 0.92);
+  color: var(--frost-white);
+  border: 1px solid rgba(250, 248, 245, 0.22);
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.chapter-dot:hover .chapter-tip,
+.chapter-dot:focus-visible .chapter-tip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ==========================================================================
+   FIXED CHROME: BOTTOM-LEFT CONTROLS & WATERMARK (#footer-controls)
+   ========================================================================== */
+.footer-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--footer-h);
+  height: var(--controls-h);
+  z-index: 2000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+.control-group {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: rgba(11, 14, 13, 0.56);
+  backdrop-filter: blur(4px);
+  padding: 6px 16px;
+  border: 1px solid rgba(250, 248, 245, 0.14);
+}
+
+.ink-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ink-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.ink-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--frost-white);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ink-toggle input:checked + .ink-checkbox {
+  background: var(--frost-white);
+  border-color: var(--frost-white);
+}
+
+.ink-toggle input:checked + .ink-checkbox::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #080a0a;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(42deg) translate(-1px, -1px);
+}
+
+.ink-toggle-label {
+  font-family: var(--font-brush);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--chrome-muted);
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.ink-toggle:hover .ink-toggle-label,
+.ink-toggle input:checked ~ .ink-toggle-label {
+  color: var(--frost-white);
+}
+
+.brand-watermark {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.48;
+  transition: opacity 0.25s ease;
+}
+
+.brand-watermark:hover {
+  opacity: 0.92;
+}
+
+.brand-watermark img {
+  height: 36px;
+  width: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* ==========================================================================
+   FIXED CHROME: BOTTOM PROJECT CREDIT BAR (#project-footer)
+   Mirrors The Boat #sbs-footer (#1B2024, #9BA4AC, #F1F2F3)
+   ========================================================================== */
+.project-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: var(--footer-h);
+  z-index: 3000;
+  background-color: var(--footer-bg);
+  color: var(--footer-text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 20px;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-footer-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.project-footer a {
+  color: var(--footer-link);
+  text-decoration: none;
+}
+
+.project-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   HERO / LANDING SCREEN
+   ========================================================================== */
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4.5rem 2rem 6.5rem;
+  background: radial-gradient(ellipse at 50% 25%, rgba(43, 75, 72, 0.42), #060908 75%);
+  color: var(--frost-white);
+}
+
+.hero-parallax-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-mountains-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mtn-far { fill: rgba(62, 125, 122, 0.24); }
+.mtn-mid { fill: rgba(24, 41, 39, 0.72); }
+.mtn-near { fill: #070a09; }
+
+.hero-mist-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 10, 9, 0.2) 0%,
+    rgba(7, 10, 9, 0.05) 55%,
+    rgba(7, 10, 9, 0.92) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  max-width: 1080px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Festival-laurel style top badges (Mirrors The Boat 5 laurels row) */
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem 2.2rem;
+  margin-bottom: clamp(2rem, 5vh, 3.8rem);
+}
+
+.laurel-badge {
+  position: relative;
+  padding: 0.45rem 1.25rem;
+  border-left: 1px solid rgba(250, 248, 245, 0.35);
+  border-right: 1px solid rgba(250, 248, 245, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.laurel-badge span {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: rgba(250, 248, 245, 0.65);
+}
+
+.laurel-badge strong {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--frost-white);
+}
+
+.hero-title {
+  font-size: clamp(5rem, 15vw, 10.5rem);
+  line-height: 1;
+  margin: 0;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  text-shadow: 0 12px 42px rgba(0, 0, 0, 0.72);
+}
+
+.hero-credits {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.hero-credits .brush-text {
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  margin: 0;
+  letter-spacing: 0.35em;
+  color: var(--frost-white);
+}
+
+.hero-credit-sub {
+  margin: 0.25rem 0 0;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  letter-spacing: 0.22em;
+  color: rgba(250, 248, 245, 0.8);
+}
+
+.hero-credit-meta {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  color: rgba(250, 248, 245, 0.58);
+}
+
+.scroll-cue {
+  margin-top: clamp(2.4rem, 6vh, 4.5rem);
+  color: var(--frost-white);
+  text-decoration: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  opacity: 0.85;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.scroll-cue:hover {
+  opacity: 1;
+  transform: translateY(4px);
+}
+
+.scroll-cue .brush-text {
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+}
+
+.scroll-arrow {
+  animation: gentleBob 2.2s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+/* ==========================================================================
+   CHAPTER STRUCTURE & WATERCOLOR WASHES
+   ========================================================================== */
+.story-chapter {
+  position: relative;
+  z-index: 5;
+  padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 5vw, 4.5rem);
+  overflow: hidden;
+}
+
+.chapter-header {
+  max-width: 820px;
+  margin: 0 auto clamp(3.5rem, 8vh, 5.5rem);
+  text-align: center;
+}
+
+.chapter-label {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--border-ink);
+  margin-bottom: 1.1rem;
+  opacity: 0.85;
+}
+
+.chapter-title {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 1.15;
+  margin: 0 0 1.2rem;
+  letter-spacing: 0.14em;
+}
+
+.chapter-lead {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  margin: 0;
+}
+
+/* Centered Narrative Beat (Mirrors The Boat .display-text generous breathing room) */
+.narrative-beat {
+  max-width: 780px;
+  margin: 0 auto var(--beat-gap);
+  text-align: center;
+}
+
+.narrative-beat p {
+  margin: 0 0 1.1rem;
+}
+
+/* Watercolor Washes (Mirrors The Boat Ch.2 translucent floral washes, using proposal palette) */
+.watercolor-wash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(55px);
+}
+
+.wash-ochre {
+  width: 520px;
+  height: 520px;
+  top: 8%;
+  right: -140px;
+  background: radial-gradient(circle, rgba(164, 75, 59, 0.28), transparent 70%);
+}
+
+.wash-teal-left {
+  width: 560px;
+  height: 560px;
+  top: 10%;
+  left: -160px;
+  background: radial-gradient(circle, rgba(62, 125, 122, 0.2), transparent 72%);
+}
+
+.wash-ochre-right {
+  width: 480px;
+  height: 480px;
+  bottom: 12%;
+  right: -120px;
+  background: radial-gradient(circle, rgba(164, 75, 59, 0.16), transparent 70%);
+}
+
+.wash-pine-top {
+  width: 620px;
+  height: 360px;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(43, 75, 72, 0.14), transparent 72%);
+}
+
+/* ==========================================================================
+   HAND-DRAWN SPEECH BUBBLES (Mirrors The Boat .bk-* Bubble Kit)
+   ========================================================================== */
+.bubble-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+  margin: 0 auto clamp(3rem, 7vh, 5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.comic-bubble {
+  position: relative;
+  background: var(--frost-white);
+  color: var(--ink-dark);
+  border: 3px solid var(--ink-dark);
+  border-radius: 52% 48% 54% 46% / 48% 52% 48% 52%;
+  padding: 1.4rem 2.2rem;
+  max-width: 400px;
+  text-align: center;
+  transform: rotate(-1.5deg);
+}
+
+.comic-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -18px;
+  left: 26%;
+  width: 24px;
+  height: 22px;
+  background: var(--frost-white);
+  border-right: 3px solid var(--ink-dark);
+  border-bottom: 3px solid var(--ink-dark);
+  transform: rotate(35deg) skewX(-20deg);
+}
+
+.comic-bubble.bubble-right {
+  margin-left: auto;
+  transform: rotate(1.6deg);
+}
+
+.comic-bubble.bubble-right::after {
+  left: auto;
+  right: 24%;
+  transform: rotate(55deg) skewX(18deg);
+}
+
+.comic-bubble.bubble-emphasis {
+  border-color: var(--ochre-red);
+}
+
+.comic-bubble p {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   ACT 1 LAYERED PARALLAX STAGE (Uses scene/scene-1/ bg, mg, fg-1, fg-2)
+   ========================================================================== */
+.scene1-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin: 0 auto clamp(3rem, 7vh, 5rem);
+}
+
+.scene1-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 78vh;
+  overflow: hidden;
+  border: 3px solid rgba(250, 248, 245, 0.45);
+  background: #f2ede0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.scene1-layer {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.layer-bg { z-index: 1; }
+.layer-mg { z-index: 2; }
+.layer-fg1 { z-index: 3; }
+.layer-fg2 { z-index: 4; }
+
+.scene1-viewport .scene-page-badge {
+  z-index: 6;
+}
+
+.scene1-caption-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 2.2rem 1.8rem 1.25rem;
+  background: linear-gradient(to top, rgba(7, 10, 9, 0.84) 0%, rgba(7, 10, 9, 0.42) 55%, transparent 100%);
+  color: var(--frost-white);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  pointer-events: none;
+}
+
+.scene1-caption-overlay .brush-text {
+  font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+  letter-spacing: 0.16em;
+}
+
+.scene1-caption-overlay p {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: rgba(250, 248, 245, 0.8);
+}
+
+/* Act 1 Two-Column Narrative Beat Cards beneath the Layered Stage */
+.spread-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--panel-gutter);
+  align-items: stretch;
+}
+
+.act1-beat-card {
+  border: 2px solid rgba(250, 248, 245, 0.24);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 1.6rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ==========================================================================
+   STORY SCENE SPREADS (Panoramic, 3-Column Grid, Asymmetrical Vignettes)
+   ========================================================================== */
+.scene-flow {
+  position: relative;
+  z-index: 2;
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4rem, 9vh, 7.5rem);
+}
+
+/* 3-Column Comic Spread (Mirrors The Boat Ch.2 & Ch.3 3-column reading layout) */
+.spread-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--panel-gutter);
+  align-items: start;
+}
+
+/* Panoramic + Inset Spread */
+.spread-panoramic {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+}
+
+.spread-panoramic.is-reversed {
+  grid-template-columns: 1fr 1.35fr;
+}
+
+.spread-panoramic.is-reversed .ink-panel-card {
+  order: 2;
+}
+
+/* Ink Panel Card with Organic Brush Border & Slight Natural Tilt */
+.ink-panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ink-frame {
+  position: relative;
+  border: 2.5px solid var(--border-ink);
+  background: #0d1312;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.35s ease;
+}
+
+body[data-theme="paper"] .ink-frame {
+  background: #f4f1ea;
+  border-color: var(--ink-dark);
+}
+
+.ink-frame:hover {
+  transform: rotate(0deg) scale(1.015);
+}
+
+.ink-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene-page-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(7, 10, 9, 0.82);
+  color: var(--frost-white);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(250, 248, 245, 0.28);
+}
+
+.scene-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.scene-title {
+  font-size: 1.22rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+
+.scene-plot {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.science-note {
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--jade-teal);
+  background: rgba(62, 125, 122, 0.11);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.chapter-disaster .science-note {
+  border-left-color: var(--ochre-red);
+  background: rgba(164, 75, 59, 0.14);
+}
+
+.science-note strong {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.2rem;
+  color: var(--jade-teal);
+}
+
+.chapter-disaster .science-note strong {
+  color: #e07c6a;
+}
+
+/* ==========================================================================
+   CHAPTER 4: FIVE MOUNTAIN GUARDIANS (五脈人物誌)
+   ========================================================================== */
+.guardian-showcase {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto 3.5rem;
+}
+
+.guardian-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2.2rem;
+}
+
+.guardian-tab {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  padding: 0.65rem 1.4rem;
+  background: transparent;
+  color: var(--ink-dark);
+  border: 2px solid rgba(17, 21, 20, 0.3);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.guardian-tab:hover {
+  border-color: var(--ink-dark);
+}
+
+.guardian-tab.is-active {
+  background: var(--pine-green);
+  border-color: var(--pine-green);
+  color: var(--frost-white);
+}
+
+.guardian-dossier {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) 1.25fr;
+  gap: clamp(1.8rem, 4vw, 3.5rem);
+  align-items: center;
+  border: 2.5px solid var(--ink-dark);
+  background: rgba(255, 255, 255, 0.72);
+  padding: clamp(1.5rem, 3.5vw, 2.8rem);
+}
+
+.guardian-portrait-frame {
+  position: relative;
+  background: radial-gradient(circle at 50% 45%, rgba(62, 125, 122, 0.14), transparent 72%);
+  border: 2px solid rgba(17, 21, 20, 0.25);
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+}
+
+.guardian-portrait-frame img {
+  max-width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  display: block;
+}
+
+.guardian-seal {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-brush);
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  color: var(--ochre-red);
+  border: 2px solid var(--ochre-red);
+  padding: 0.35rem 0.28rem;
+  background: rgba(250, 248, 245, 0.92);
+}
+
+.guardian-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--pine-green);
+  margin: 0.6rem 0 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(17, 21, 20, 0.16);
+}
+
+.guardian-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.guardian-pill {
+  font-size: 0.82rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--pine-green);
+  color: var(--pine-green);
+  background: rgba(43, 75, 72, 0.08);
+}
+
+.guardian-detail-list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0 0;
+}
+
+.guardian-detail-item strong {
+  color: var(--ochre-red);
+  font-size: 0.86rem;
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.guardian-detail-item p {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+/* 5-Card Strip Overview */
+.guardian-strip {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.guardian-mini-card {
+  border: 2px solid rgba(17, 21, 20, 0.24);
+  background: #ffffff;
+  padding: 0.8rem 0.65rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.guardian-mini-card:hover,
+.guardian-mini-card.is-active {
+  border-color: var(--ochre-red);
+  transform: translateY(-4px);
+}
+
+.guardian-mini-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.guardian-mini-card h4 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.guardian-mini-card span {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  color: var(--fg-muted);
+}
+
+/* ==========================================================================
+   CHAPTER 5: MOUNTAIN GENE BANK (山脈履歷表 & 生態工法解析)
+   ========================================================================== */
+.knowledge-block {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto clamp(4.5rem, 9vh, 7rem);
+}
+
+.knowledge-head {
+  margin-bottom: 2rem;
+}
+
+.knowledge-head h3 {
+  margin: 0.55rem 0 0.4rem;
+}
+
+.stamp-tag {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  padding: 0.22rem 0.65rem;
+  border: 1.5px solid var(--jade-teal);
+  color: var(--jade-teal);
+}
+
+.stamp-tag.stamp-ochre {
+  border-color: var(--ochre-red);
+  color: #e47d6b;
+}
+
+.elevation-chart-wrap {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.elevation-bars {
+  border: 2px solid rgba(250, 248, 245, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.6rem 1.4rem 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.85rem;
+  align-items: end;
+  min-height: 310px;
+}
+
+.elev-col {
+  background: transparent;
+  border: none;
+  color: var(--frost-white);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.elev-meter {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.elev-bar-track {
+  width: 100%;
+  max-width: 48px;
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.elev-bar-fill {
+  width: 100%;
+  background: linear-gradient(to top, var(--pine-green), var(--jade-teal));
+  border: 1.5px solid rgba(250, 248, 245, 0.35);
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.elev-col:hover .elev-bar-fill,
+.elev-col.is-active .elev-bar-fill {
+  background: linear-gradient(to top, var(--ochre-red), var(--chapter-gold));
+  border-color: var(--frost-white);
+  transform: scaleX(1.08);
+}
+
+.elev-name {
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.geology-detail {
+  border: 2px solid rgba(250, 248, 245, 0.22);
+  background: rgba(43, 75, 72, 0.18);
+  padding: 1.6rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.geology-detail h4 {
+  margin: 0;
+  font-size: 1.45rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(250, 248, 245, 0.2);
+  padding-bottom: 0.6rem;
+}
+
+.geology-detail h4 span {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--chapter-gold);
+}
+
+.geo-row strong {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: #84c5c1;
+  margin-bottom: 0.2rem;
+}
+
+.geo-row p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* Eco-Engineering Grid */
+.eco-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--panel-gutter);
+}
+
+.eco-card {
+  border: 2px solid rgba(250, 248, 245, 0.24);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.eco-card-top {
+  border-bottom: 1px dashed rgba(250, 248, 245, 0.25);
+  padding-bottom: 0.85rem;
+}
+
+.eco-mtn {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+.eco-event {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: #e47d6b;
+  letter-spacing: 0.08em;
+}
+
+.eco-impact {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(250, 248, 245, 0.78);
+}
+
+.eco-solution-box {
+  margin-top: auto;
+  padding: 0.95rem;
+  background: rgba(62, 125, 122, 0.2);
+  border-left: 3px solid var(--jade-teal);
+}
+
+.eco-solution-box strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #9be0dc;
+  margin-bottom: 0.35rem;
+}
+
+.eco-solution-box p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   CHAPTER 6: DRAGON-SCALE SCROLL, MERCHANDISE & PALETTE
+   ========================================================================== */
+.scroll-artifact {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto 4.5rem;
+  border: 2.5px solid var(--ink-dark);
+  background: #ffffff;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.scroll-artifact-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.scroll-artifact-header h3 {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.ink-action-btn {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  padding: 0.65rem 1.45rem;
+  background: var(--pine-green);
+  color: var(--frost-white);
+  border: 2px solid var(--pine-green);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.ink-action-btn:hover {
+  background: var(--ochre-red);
+  border-color: var(--ochre-red);
+}
+
+.btn-light-outline {
+  background: transparent;
+  color: var(--frost-white);
+  border-color: rgba(250, 248, 245, 0.55);
+  margin-top: 2rem;
+}
+
+/* 15 Staggered Overlapping Dragon-Scale Leaves */
+.dragon-scale-deck {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  padding: 1.2rem 0.5rem 1.6rem;
+  gap: 0;
+}
+
+.scale-leaf {
+  flex: 0 0 112px;
+  min-height: 170px;
+  margin-left: -46px;
+  background: linear-gradient(160deg, #faf8f5, #ece6da);
+  border: 2px solid var(--ink-dark);
+  padding: 0.75rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink-dark);
+  transition: margin-left 0.4s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.scale-leaf:first-child {
+  margin-left: 0;
+}
+
+.dragon-scale-deck.is-expanded .scale-leaf {
+  margin-left: 8px;
+}
+
+.dragon-scale-deck.is-expanded .scale-leaf:first-child {
+  margin-left: 0;
+}
+
+.scale-leaf:hover,
+.scale-leaf.is-selected {
+  transform: translateY(-10px);
+  background: var(--pine-green);
+  color: var(--frost-white);
+  z-index: 5;
+}
+
+.scale-leaf-num {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  opacity: 0.7;
+}
+
+.scale-leaf-title {
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dragon-scale-caption {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem 1rem;
+  background: rgba(43, 75, 72, 0.08);
+  border-left: 3px solid var(--pine-green);
+}
+
+/* Merchandise Grid (Talisman & Bookmark) */
+.merch-showcase {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto 4.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.merch-card {
+  border: 2.5px solid var(--ink-dark);
+  background: #ffffff;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.merch-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  min-height: 190px;
+  padding: 1rem;
+  background: radial-gradient(circle, rgba(62, 125, 122, 0.12), transparent 72%);
+  border: 1px dashed rgba(17, 21, 20, 0.25);
+}
+
+/* Pentagon Acrylic Talisman Mockup */
+.talisman-mock {
+  width: 116px;
+  height: 128px;
+  clip-path: polygon(50% 0%, 100% 34%, 82% 100%, 18% 100%, 0% 34%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(62, 125, 122, 0.24));
+  border: 2px solid var(--pine-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.talisman-mock img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* Vertical Bookmark Mockup */
+.bookmark-mock {
+  width: 66px;
+  height: 170px;
+  border: 2px solid var(--ink-dark);
+  background: var(--frost-white);
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bookmark-mock img {
+  width: 100%;
+  height: 124px;
+  object-fit: contain;
+}
+
+.bookmark-mock span {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+
+.merch-specs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(17, 21, 20, 0.15);
+  padding-top: 0.9rem;
+}
+
+.merch-specs li strong {
+  color: var(--pine-green);
+  margin-right: 0.5rem;
+}
+
+/* Proposal Palette Swatches */
+.palette-showcase {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.palette-title {
+  text-align: center;
+  margin: 0 0 1.4rem;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.swatch-card {
+  border: 2px solid var(--ink-dark);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.swatch-color {
+  height: 76px;
+  border-bottom: 1px solid rgba(17, 21, 20, 0.16);
+}
+
+.swatch-info {
+  padding: 0.85rem;
+}
+
+.swatch-info strong {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.swatch-info code {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.swatch-info p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--fg-muted);
+}
+
+/* ==========================================================================
+   END CREDITS (Mirrors The Boat .end black serif credits)
+   ========================================================================== */
+.end-credits {
+  position: relative;
+  z-index: 5;
+  background: #050707;
+  color: var(--frost-white);
+  padding: clamp(5rem, 12vh, 9rem) 2rem clamp(6rem, 12vh, 9rem);
+  text-align: center;
+}
+
+.end-credits-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.credits-logo {
+  height: 54px;
+  width: auto;
+  margin-bottom: 1.2rem;
+  opacity: 0.9;
+}
+
+.end-credits h2 {
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  margin: 0;
+  letter-spacing: 0.28em;
+}
+
+.credits-tagline {
+  font-size: 1.25rem;
+  letter-spacing: 0.34em;
+  color: rgba(250, 248, 245, 0.78);
+  margin: 0.65rem 0 2rem;
+}
+
+.credits-divider {
+  width: 68px;
+  height: 2px;
+  background: var(--ochre-red);
+  margin: 0 auto 2.2rem;
+}
+
+.end-credits h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.4rem;
+}
+
+.end-credits h4 {
+  font-size: 0.92rem;
+  letter-spacing: 0.22em;
+  color: var(--chapter-gold);
+  margin: 2rem 0 0.45rem;
+  font-weight: 400;
+}
+
+.credits-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 1.4rem;
+  font-size: 1.1rem;
+}
+
+.credits-refs {
+  font-size: 0.85rem;
+  line-height: 1.85;
+  color: rgba(250, 248, 245, 0.68);
+}
+
+/* ==========================================================================
+   SCROLL REVEAL ANIMATION
+   ========================================================================== */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   RESPONSIVE RULES (Mirrors The Boat <= 768px & max-height: 515px)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .spread-2col,
+  .spread-3col,
+  .eco-cases-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spread-panoramic,
+  .spread-panoramic.is-reversed,
+  .guardian-dossier,
+  .elevation-chart-wrap,
+  .merch-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .spread-panoramic.is-reversed .ink-panel-card {
+    order: 0;
+  }
+
+  .guardian-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .palette-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .chapter-nav,
+  .control-group,
+  .viewport-deckle-frame,
+  .preloader-headphones {
+    display: none;
+  }
+
+  .footer-controls {
+    justify-content: flex-end;
+    padding: 0 16px;
+  }
+
+  .guardian-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 515px) {
+  .chapter-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal-up { opacity: 1; transform: none; transition: none; }
+  .scroll-arrow { animation: none; }
+  #rain-canvas { display: none; }
+}
