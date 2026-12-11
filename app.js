@@ -15,6 +15,16 @@
   let stopAutoScrollFn = null;
   let playWorksIntroScrollFn = null;
   let hasPlayedWorksIntro = false;
+  let inkSlatsInstance = null;
+
+  // 五位守護神專屬水墨 MicroSlats 墨色與波光配色
+  const CHAR_INK_THEMES = {
+    central: { color: "#24423F", glintColor: "#5C9B94" },
+    snow: { color: "#2D6867", glintColor: "#86C5C2" },
+    alishan: { color: "#3B5E45", glintColor: "#9EB88C" },
+    yushan: { color: "#4B5D63", glintColor: "#9AB4BE" },
+    coastal: { color: "#8C3D30", glintColor: "#D68A6B" }
+  };
 
   // ==================== 頁面路由與無障礙切換 ====================
   function switchPage(pageId, options = { scrollTop: true, updateHash: true, moveFocus: false }) {
@@ -65,6 +75,13 @@
     if (target === "works" && !hasPlayedWorksIntro && typeof playWorksIntroScrollFn === "function") {
       hasPlayedWorksIntro = true;
       setTimeout(() => playWorksIntroScrollFn(), 180);
+    }
+    if (inkSlatsInstance) {
+      inkSlatsInstance.setActive(target === "characters");
+      if (target === "characters") {
+        const theme = CHAR_INK_THEMES[currentCharId] || CHAR_INK_THEMES.central;
+        inkSlatsInstance.setTheme({ ...theme, replayIntro: true });
+      }
     }
 
     if (options.moveFocus) {
@@ -428,97 +445,162 @@
   function renderCharacterStage(charId) {
     const stageEl = document.getElementById("char-stage");
     const char = SITE_DATA.characters.find((c) => c.id === charId) || SITE_DATA.characters[0];
+    const inkTheme = CHAR_INK_THEMES[char.id] || CHAR_INK_THEMES.central;
 
-    stageEl.innerHTML = `
-      <div class="char-pedestal" style="--char-halo:${char.accentColor}26;">
-        <span class="pedestal-watermark" aria-hidden="true">${char.name}</span>
-        <span class="char-seal-float" aria-hidden="true">${char.seal}</span>
-        <img
-          class="char-portrait-img"
-          src="${char.image}"
-          alt="${char.name}擬人守護神立繪"
-        />
+    // 首次建立持久性展台與 WebGL2 水墨 MicroSlats 畫布（切換角色時不重建畫布、無閃爍）
+    if (!document.getElementById("char-pedestal")) {
+      stageEl.innerHTML = `
+        <div class="char-pedestal" id="char-pedestal" style="--char-halo:${char.accentColor}22;">
+          <span class="pedestal-watermark" id="pedestal-watermark" aria-hidden="true">${char.name}</span>
+          <span class="char-seal-float" id="char-seal-float" aria-hidden="true">${char.seal}</span>
+          <img
+            class="char-portrait-img"
+            id="char-portrait-img"
+            src="${char.image}"
+            alt="${char.name}擬人守護神立繪"
+          />
+          <span class="pedestal-ink-hint" aria-hidden="true">移動滑鼠撥墨・點擊濺墨</span>
+        </div>
+        <div class="char-dossier" id="char-dossier"></div>
+      `;
+
+      const pedestalEl = document.getElementById("char-pedestal");
+      if (typeof window.createInkMicroSlats === "function") {
+        inkSlatsInstance = window.createInkMicroSlats(pedestalEl, {
+          color: inkTheme.color,
+          glintColor: inkTheme.glintColor,
+          slatWidth: 5,
+          slatHeight: 28,
+          gap: 3,
+          roundness: 0.85,
+          scale: 1.45,
+          speed: 0.45,
+          direction: 255,
+          chop: 0.42,
+          stretch: 0.22,
+          glint: 0.65,
+          contrast: 1.15,
+          perspective: 0.68,
+          fog: 0.78,
+          interactive: true,
+          cursorStrength: 1.85,
+          cursorSize: 60,
+          swirl: 0.65,
+          trail: 2.0,
+          lean: 0.75,
+          intro: true,
+          introDuration: 1.35,
+          inkOpacity: 0.64
+        });
+        if (inkSlatsInstance) {
+          inkSlatsInstance.setActive(currentPage === "characters");
+        }
+      }
+    } else {
+      // 更新展台角色立繪、浮水印與印章，並重播水墨波浪進場＋切換專屬墨色
+      const pedestalEl = document.getElementById("char-pedestal");
+      const watermarkEl = document.getElementById("pedestal-watermark");
+      const sealEl = document.getElementById("char-seal-float");
+      const imgEl = document.getElementById("char-portrait-img");
+
+      if (pedestalEl) pedestalEl.style.setProperty("--char-halo", `${char.accentColor}22`);
+      if (watermarkEl) watermarkEl.textContent = char.name;
+      if (sealEl) sealEl.textContent = char.seal;
+      if (imgEl) {
+        imgEl.style.animation = "none";
+        imgEl.src = char.image;
+        imgEl.alt = `${char.name}擬人守護神立繪`;
+        void imgEl.offsetWidth;
+        imgEl.style.animation = "";
+      }
+      if (inkSlatsInstance) {
+        inkSlatsInstance.setTheme({
+          color: inkTheme.color,
+          glintColor: inkTheme.glintColor,
+          replayIntro: true
+        });
+      }
+    }
+
+    const dossierEl = document.getElementById("char-dossier");
+    dossierEl.innerHTML = `
+      <div class="char-header-row">
+        <div>
+          <h2 class="char-name">${char.name}</h2>
+          <p class="char-role-title">${char.title}</p>
+        </div>
+        <span class="gender-pill">守護神・${char.gender}</span>
       </div>
 
-      <div class="char-dossier">
-        <div class="char-header-row">
-          <div>
-            <h2 class="char-name">${char.name}</h2>
-            <p class="char-role-title">${char.title}</p>
-          </div>
-          <span class="gender-pill">守護神・${char.gender}</span>
+      <p class="char-summary-quote">${char.summary}</p>
+
+      <div class="char-stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">地質年代（年齡）</span>
+          <span class="stat-value">${char.age}</span>
+          <span class="stat-sub">${char.ageNote}</span>
         </div>
-
-        <p class="char-summary-quote">${char.summary}</p>
-
-        <div class="char-stats-grid">
-          <div class="stat-box">
-            <span class="stat-label">地質年代（年齡）</span>
-            <span class="stat-value">${char.age}</span>
-            <span class="stat-sub">${char.ageNote}</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">最高海拔（身量）</span>
-            <span class="stat-value">${char.heightLabel}</span>
-            <span class="stat-sub">臺灣五大山脈守護者</span>
-          </div>
+        <div class="stat-box">
+          <span class="stat-label">最高海拔（身量）</span>
+          <span class="stat-value">${char.heightLabel}</span>
+          <span class="stat-sub">臺灣五大山脈守護者</span>
         </div>
+      </div>
 
-        <div class="trait-pills">
-          ${char.personality.map((p) => `<span class="trait-pill">${p}</span>`).join("")}
-          ${char.species.map((s) => `<span class="trait-pill species">特有生態・${s}</span>`).join("")}
+      <div class="trait-pills">
+        ${char.personality.map((p) => `<span class="trait-pill">${p}</span>`).join("")}
+        ${char.species.map((s) => `<span class="trait-pill species">特有生態・${s}</span>`).join("")}
+      </div>
+
+      <div class="dossier-tabs" role="tablist" aria-label="角色卷宗分頁">
+        <button
+          type="button"
+          class="dossier-tab-btn ${currentDossierTab === "profile" ? "is-active" : ""}"
+          data-dossier-tab="profile"
+          role="tab"
+          aria-selected="${currentDossierTab === "profile"}"
+        >角色設定與轉化</button>
+        <button
+          type="button"
+          class="dossier-tab-btn ${currentDossierTab === "geology" ? "is-active" : ""}"
+          data-dossier-tab="geology"
+          role="tab"
+          aria-selected="${currentDossierTab === "geology"}"
+        >地質與氣候考據</button>
+      </div>
+
+      <div class="dossier-panel ${currentDossierTab === "profile" ? "is-active" : ""}" data-dossier-panel="profile">
+        <div class="dossier-block">
+          <h4>外觀特徵</h4>
+          <p>${char.appearance}</p>
         </div>
-
-        <div class="dossier-tabs" role="tablist" aria-label="角色卷宗分頁">
-          <button
-            type="button"
-            class="dossier-tab-btn ${currentDossierTab === "profile" ? "is-active" : ""}"
-            data-dossier-tab="profile"
-            role="tab"
-            aria-selected="${currentDossierTab === "profile"}"
-          >角色設定與轉化</button>
-          <button
-            type="button"
-            class="dossier-tab-btn ${currentDossierTab === "geology" ? "is-active" : ""}"
-            data-dossier-tab="geology"
-            role="tab"
-            aria-selected="${currentDossierTab === "geology"}"
-          >地質與氣候考據</button>
+        <div class="dossier-block">
+          <h4>擬人化轉化依據</h4>
+          <p>${char.personification}</p>
         </div>
+      </div>
 
-        <div class="dossier-panel ${currentDossierTab === "profile" ? "is-active" : ""}" data-dossier-panel="profile">
-          <div class="dossier-block">
-            <h4>外觀特徵</h4>
-            <p>${char.appearance}</p>
-          </div>
-          <div class="dossier-block">
-            <h4>擬人化轉化依據</h4>
-            <p>${char.personification}</p>
-          </div>
+      <div class="dossier-panel ${currentDossierTab === "geology" ? "is-active" : ""}" data-dossier-panel="geology">
+        <div class="dossier-block">
+          <h4>形成與地質結構</h4>
+          <p>${char.geology}</p>
         </div>
-
-        <div class="dossier-panel ${currentDossierTab === "geology" ? "is-active" : ""}" data-dossier-panel="geology">
-          <div class="dossier-block">
-            <h4>形成與地質結構</h4>
-            <p>${char.geology}</p>
-          </div>
-          <div class="dossier-block">
-            <h4>氣候與植群環境</h4>
-            <p>${char.climate}</p>
-          </div>
+        <div class="dossier-block">
+          <h4>氣候與植群環境</h4>
+          <p>${char.climate}</p>
         </div>
       </div>
     `;
 
-    stageEl.querySelectorAll(".dossier-tab-btn").forEach((btn) => {
+    dossierEl.querySelectorAll(".dossier-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentDossierTab = btn.dataset.dossierTab;
-        stageEl.querySelectorAll(".dossier-tab-btn").forEach((b) => {
+        dossierEl.querySelectorAll(".dossier-tab-btn").forEach((b) => {
           const active = b.dataset.dossierTab === currentDossierTab;
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-selected", String(active));
         });
-        stageEl.querySelectorAll(".dossier-panel").forEach((p) => {
+        dossierEl.querySelectorAll(".dossier-panel").forEach((p) => {
           p.classList.toggle("is-active", p.dataset.dossierPanel === currentDossierTab);
         });
       });
