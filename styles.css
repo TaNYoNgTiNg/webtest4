@@ -379,10 +379,14 @@ button {
   display: flex;
   align-items: center;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 80% 20%, rgba(62, 125, 122, 0.14), transparent 50%),
-    radial-gradient(circle at 12% 30%, rgba(164, 75, 59, 0.07), transparent 44%),
-    linear-gradient(180deg, var(--c-frost) 0%, #F0EBE1 70%, #E2DBD0 100%);
+  background-color: var(--c-frost);
+  background-image:
+    linear-gradient(90deg, rgba(250, 248, 245, 0.84) 0%, rgba(250, 248, 245, 0.52) 52%, rgba(250, 248, 245, 0.78) 100%),
+    linear-gradient(180deg, rgba(250, 248, 245, 0.45) 0%, rgba(250, 248, 245, 0.12) 60%, rgba(43, 75, 72, 0.35) 100%),
+    url("background/bg1.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
   padding: 64px 0 136px;
 }
 
@@ -394,12 +398,7 @@ button {
 }
 
 .mtn-layer {
-  position: absolute;
-  bottom: -2px;
-  left: -4%;
-  width: 108%;
-  height: 54%;
-  will-change: transform;
+  display: none;
 }
 
 .hero-mist {
@@ -407,8 +406,8 @@ button {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 112px;
-  background: linear-gradient(180deg, transparent, rgba(43, 75, 72, 0.94));
+  height: 96px;
+  background: linear-gradient(180deg, transparent, rgba(43, 75, 72, 0.92));
 }
 
 .hero-editorial {
@@ -2164,6 +2163,8 @@ button {
   min-height: 560px;
   overflow: hidden;
   background: #0d1414;
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .scene-group {
@@ -2171,8 +2172,6 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
-  will-change: transform, opacity;
-  transform: translateZ(0);
 }
 
 .scene-1-group {
@@ -2209,6 +2208,52 @@ button {
   z-index: 2;
   transform: translate3d(0, 0, 0) scale(1.06);
   transform-origin: center bottom;
+}
+
+/* 第一幕左右飄動雲朵素材（1.png 位於山神後方天際、3.png 位於山神右側中景） */
+.s1-drift-cloud {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.s1-cloud-1 {
+  z-index: 2;
+  top: 9%;
+  left: 4%;
+  width: clamp(260px, 38vw, 560px);
+  opacity: 0.92;
+  animation: s1CloudDriftLR 15s ease-in-out infinite alternate;
+}
+
+.s1-cloud-3 {
+  z-index: 3;
+  top: 24%;
+  right: 5%;
+  width: clamp(210px, 28vw, 410px);
+  opacity: 0.9;
+  animation: s1CloudDriftRL 12s ease-in-out infinite alternate;
+}
+
+@keyframes s1CloudDriftLR {
+  0% {
+    transform: translate3d(-42px, 0, 0);
+  }
+  100% {
+    transform: translate3d(52px, -8px, 0);
+  }
+}
+
+@keyframes s1CloudDriftRL {
+  0% {
+    transform: translate3d(46px, 0, 0);
+  }
+  100% {
+    transform: translate3d(-48px, 6px, 0);
+  }
 }
 
 #spirit-particles {
@@ -2261,7 +2306,6 @@ button {
 
 .mist-plume {
   position: absolute;
-  will-change: transform, opacity;
   opacity: 0;
   pointer-events: none;
 }
@@ -2269,7 +2313,7 @@ button {
 .mist-center {
   inset: -25%;
   background:
-    radial-gradient(ellipse 65% 58% at 50% 50%, rgba(248, 244, 234, 0.96) 0%, rgba(226, 236, 232, 0.78) 42%, rgba(62, 125, 122, 0.18) 72%, transparent 100%);
+    radial-gradient(ellipse 65% 58% at 50% 50%, rgba(232, 238, 234, 0.86) 0%, rgba(196, 214, 209, 0.62) 45%, rgba(43, 75, 72, 0.22) 75%, transparent 100%);
 }
 
 .mist-left {
@@ -2278,8 +2322,8 @@ button {
   left: -25%;
   width: 95%;
   background:
-    radial-gradient(ellipse 70% 62% at 55% 48%, rgba(250, 247, 239, 0.95) 0%, rgba(232, 240, 237, 0.8) 45%, rgba(210, 224, 220, 0.32) 72%, transparent 100%),
-    radial-gradient(ellipse 55% 50% at 35% 70%, rgba(245, 240, 228, 0.88) 0%, transparent 78%);
+    radial-gradient(ellipse 70% 62% at 55% 48%, rgba(238, 240, 233, 0.85) 0%, rgba(208, 222, 218, 0.65) 45%, rgba(62, 125, 122, 0.22) 72%, transparent 100%),
+    radial-gradient(ellipse 55% 50% at 35% 70%, rgba(234, 232, 222, 0.72) 0%, transparent 78%);
 }
 
 .mist-right {
@@ -2288,8 +2332,8 @@ button {
   right: -25%;
   width: 95%;
   background:
-    radial-gradient(ellipse 70% 62% at 45% 52%, rgba(250, 247, 239, 0.95) 0%, rgba(232, 240, 237, 0.8) 45%, rgba(210, 224, 220, 0.32) 72%, transparent 100%),
-    radial-gradient(ellipse 55% 50% at 65% 30%, rgba(245, 240, 228, 0.88) 0%, transparent 78%);
+    radial-gradient(ellipse 70% 62% at 45% 52%, rgba(238, 240, 233, 0.85) 0%, rgba(208, 222, 218, 0.65) 45%, rgba(62, 125, 122, 0.22) 72%, transparent 100%),
+    radial-gradient(ellipse 55% 50% at 65% 30%, rgba(234, 232, 222, 0.72) 0%, transparent 78%);
 }
 
 /* 中式金線卷雲 SVG 層 */
@@ -2300,7 +2344,6 @@ button {
   width: 68%;
   min-width: 420px;
   pointer-events: none;
-  will-change: transform, opacity;
   opacity: 0;
 }
 
@@ -2549,5 +2592,334 @@ button {
   .autoscroll-dock {
     right: 14px;
     bottom: 14px;
+  }
+}
+
+/* ==================== 3D 立體龍鱗裝卷軸模型 ==================== */
+.sim-action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--c-cinnabar);
+  color: var(--c-frost);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(164, 75, 59, 0.28);
+  transition: transform var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.sim-play-btn:hover {
+  background: #8c3c2e;
+  transform: translateY(-1px);
+}
+
+.sim-view-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: rgba(250, 248, 245, 0.9);
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-pine-deep);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.sim-view-btn.is-active {
+  background: var(--c-pine);
+  color: var(--c-frost);
+  border-color: var(--c-pine);
+}
+
+.scroll-3d-stage {
+  position: relative;
+  perspective: 1400px;
+  min-height: 300px;
+  padding: 36px 16px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+  overflow-y: visible;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 252, 245, 0.92) 0%, rgba(232, 224, 208, 0.65) 65%, rgba(214, 204, 186, 0.5) 100%);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(43, 75, 72, 0.12);
+}
+
+.scroll-3d-rig {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-out);
+  transform: rotateX(0deg) rotateY(0deg);
+  position: relative;
+  z-index: 2;
+}
+
+.scroll-3d-rig.is-3d {
+  transform: rotateX(22deg) rotateY(-4deg) rotateZ(-0.6deg);
+}
+
+/* 實木卷軸與金銅軸頭 */
+.scroll-roller {
+  position: relative;
+  width: 24px;
+  height: 226px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 12;
+  transform-style: preserve-3d;
+}
+
+.roller-cap {
+  width: 22px;
+  height: 15px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7c5c26 0%, #e7cf8e 36%, #b3893c 68%, #5e4419 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.roller-shaft {
+  flex: 1;
+  width: 24px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #2e1f16 0%,
+    #5d4230 22%,
+    #8c694f 44%,
+    #4c3425 74%,
+    #261911 100%
+  );
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.45),
+    0 12px 24px rgba(26, 47, 45, 0.34);
+  position: relative;
+  overflow: hidden;
+}
+
+.roller-right .roller-shaft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 240, 210, 0.14) 0px,
+    rgba(255, 240, 210, 0.14) 3px,
+    transparent 3px,
+    transparent 9px
+  );
+  transform: translateX(var(--roller-spin, 0px));
+}
+
+/* 綾錦底卷（隨展開度平滑伸縮） */
+.scroll-backing-sheet {
+  position: relative;
+  height: 194px;
+  width: var(--scroll-sheet-w, 560px);
+  background: linear-gradient(180deg, #ede5d4 0%, #f8f4ea 14%, #faf6ed 86%, #e7decb 100%);
+  box-shadow:
+    inset 18px 0 22px -12px rgba(26, 47, 45, 0.34),
+    inset -18px 0 22px -12px rgba(26, 47, 45, 0.38),
+    0 18px 34px rgba(29, 53, 51, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.scroll-silk-border {
+  height: 12px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(43, 75, 72, 0.14) 0px,
+      rgba(43, 75, 72, 0.14) 4px,
+      transparent 4px,
+      transparent 8px
+    ),
+    linear-gradient(90deg, #cfc2a7, #dfd5be, #cfc2a7);
+  border-bottom: 1px solid rgba(185, 146, 70, 0.45);
+  flex-shrink: 0;
+}
+
+.scroll-silk-border.border-bottom {
+  border-bottom: none;
+  border-top: 1px solid rgba(185, 146, 70, 0.45);
+}
+
+.scroll-inner-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 10px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.scroll-title-colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-right: 1px solid rgba(43, 75, 72, 0.18);
+  flex-shrink: 0;
+}
+
+.colophon-seal {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--c-cinnabar);
+  color: var(--c-frost);
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.colophon-text {
+  writing-mode: vertical-rl;
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  color: var(--c-pine-deep);
+}
+
+/* 15 片立體龍鱗頁（平鋪時拼合成連續山水全景） */
+.scroll-3d-stage .scroll-scales-track {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  min-height: 146px;
+  transform-style: preserve-3d;
+}
+
+.scroll-3d-stage .dragon-scale-leaf {
+  position: relative;
+  width: 58px;
+  height: 138px;
+  border-radius: 2px;
+  border: 1px solid rgba(164, 134, 82, 0.55);
+  background-color: #faf6ec;
+  background-image:
+    linear-gradient(90deg, rgba(43, 75, 72, 0.16) 0%, transparent 18%, transparent 85%, rgba(43, 75, 72, 0.08) 100%),
+    url("background/bg1.jpg");
+  background-size: 100% 100%, 1500% 100%;
+  background-position: center, var(--pano-x, 0%) 50%;
+  color: var(--c-pine-deep);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 5px;
+  transform-origin: left center;
+  transform: rotateY(var(--leaf-angle, -24deg)) translateZ(0);
+  box-shadow: -5px 6px 14px rgba(20, 34, 33, 0.24);
+  transition: transform 0.28s var(--ease-out), box-shadow 0.28s ease;
+  flex-shrink: 0;
+}
+
+.scroll-3d-stage .dragon-scale-leaf:hover,
+.scroll-3d-stage .dragon-scale-leaf:focus-visible {
+  transform: rotateY(-38deg) translateY(-10px) translateZ(18px);
+  box-shadow: -10px 16px 24px rgba(20, 34, 33, 0.34);
+  z-index: 30;
+}
+
+.scroll-3d-stage .leaf-num {
+  font-size: 0.78rem;
+  color: var(--c-cinnabar);
+  text-shadow: 0 0 6px rgba(250, 248, 245, 0.95);
+}
+
+.scroll-3d-stage .leaf-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--c-pine-deep);
+  text-shadow: 0 0 6px rgba(250, 248, 245, 0.95);
+}
+
+/* 收合狀態的赭紅絲帶 */
+.scroll-tie-ribbon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+}
+
+.scroll-tie-ribbon::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(180deg, #b85645 0%, #8e3829 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.tie-knot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d67563, #873224);
+  border: 2px solid #e7cf8e;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.scroll-pedestal-shadow {
+  width: min(85%, var(--shadow-w, 580px));
+  height: 24px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(26, 47, 45, 0.28) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .scroll-3d-stage {
+    min-height: 250px;
+    padding: 24px 8px 30px;
+  }
+
+  .scroll-roller {
+    height: 192px;
+  }
+
+  .scroll-backing-sheet {
+    height: 166px;
+  }
+
+  .scroll-3d-stage .dragon-scale-leaf {
+    width: 46px;
+    height: 116px;
   }
 }

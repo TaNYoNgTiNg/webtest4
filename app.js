@@ -13,6 +13,8 @@
   let currentTalismanId = SITE_DATA.characters[0].id;
   let lenisInstance = null;
   let stopAutoScrollFn = null;
+  let playWorksIntroScrollFn = null;
+  let hasPlayedWorksIntro = false;
 
   // ==================== 頁面路由與無障礙切換 ====================
   function switchPage(pageId, options = { scrollTop: true, updateHash: true, moveFocus: false }) {
@@ -59,6 +61,10 @@
     }
     if (target !== "story" && typeof stopAutoScrollFn === "function") {
       stopAutoScrollFn();
+    }
+    if (target === "works" && !hasPlayedWorksIntro && typeof playWorksIntroScrollFn === "function") {
+      hasPlayedWorksIntro = true;
+      setTimeout(() => playWorksIntroScrollFn(), 180);
     }
 
     if (options.moveFocus) {
@@ -535,17 +541,18 @@
     const allScenes = SITE_DATA.storyActs.flatMap((a) => a.scenes);
     const trackEl = document.getElementById("scroll-scales-track");
     const readoutEl = document.getElementById("sim-live-readout");
-    const leafPalettes = [
-      ["#2B4B48", "#3E7D7A"],
-      ["#24403D", "#356865"],
-      ["#3A4E4B", "#527B76"],
-      ["#5D3A33", "#A44B3B"],
-      ["#2B4B48", "#4D7B73"]
-    ];
+    const sheetEl = document.getElementById("scroll-backing-sheet");
+    const rightRollerEl = document.getElementById("scroll-roller-right");
+    const tieRibbonEl = document.getElementById("scroll-tie-ribbon");
+    const shadowEl = document.getElementById("scroll-pedestal-shadow");
+    const rigEl = document.getElementById("scroll-3d-rig");
+    const playBtn = document.getElementById("btn-scroll-play");
+    const playLabel = document.getElementById("scroll-play-label");
+    const view3dBtn = document.getElementById("btn-scroll-3d");
 
     trackEl.innerHTML = allScenes
       .map((scene, idx) => {
-        const [c1, c2] = leafPalettes[idx % leafPalettes.length];
+        const panoX = ((idx / Math.max(1, allScenes.length - 1)) * 100).toFixed(2);
         return `
           <button
             class="dragon-scale-leaf"
@@ -553,7 +560,7 @@
             data-jump-scene="${scene.page}"
             data-scene-title="${scene.title}"
             aria-label="前往故事鱗頁 ${scene.page}：${scene.title}"
-            style="--leaf-top:${c1};--leaf-bottom:${c2};"
+            style="--pano-x:${panoX}%;"
           >
             <span class="leaf-num">${scene.page}</span>
             <span class="leaf-title">${scene.title.slice(0, 4)}</span>
@@ -564,26 +571,126 @@
     const rangeInput = document.getElementById("scale-unroll-range");
     const stateLabel = document.getElementById("sim-state-label");
     const presetBtns = document.querySelectorAll(".sim-preset-btn");
+    const leafEls = Array.from(trackEl.querySelectorAll(".dragon-scale-leaf"));
+
+    let currentSpread = 60;
+    let scrollAnimRaf = null;
+
+    function cancelScrollAnim() {
+      if (scrollAnimRaf) {
+        cancelAnimationFrame(scrollAnimRaf);
+        scrollAnimRaf = null;
+      }
+    }
 
     function updateScrollSpread(val) {
-      const pct = Number(val);
-      rangeInput.value = String(pct);
-      stateLabel.textContent = `展開度 ${pct}%`;
-      const marginLeft = -58 + (pct / 100) * 48;
-      trackEl.querySelectorAll(".dragon-scale-leaf").forEach((leaf) => {
-        leaf.style.marginLeft = `${marginLeft}px`;
+      const pct = Math.max(0, Math.min(100, Number(val)));
+      currentSpread = pct;
+      const t = pct / 100;
+      const isCompact = window.innerWidth <= 640;
+
+      rangeInput.value = String(Math.round(pct));
+      stateLabel.textContent = `展開度 ${Math.round(pct)}%`;
+
+      // 1. 綾錦底卷寬度隨展開度平滑伸縮（0% 緊密收合 → 100% 完整全景）
+      const minW = 28;
+      const maxW = isCompact ? 620 : 880;
+      const sheetW = minW + (maxW - minW) * t;
+      if (sheetEl) sheetEl.style.setProperty("--scroll-sheet-w", `${sheetW.toFixed(1)}px`);
+      if (shadowEl) shadowEl.style.setProperty("--shadow-w", `${(sheetW + 64).toFixed(1)}px`);
+
+      // 2. 右側實木卷軸旋轉高光位移
+      if (rightRollerEl) {
+        const spinOffset = -((pct * 2.4) % 18);
+        rightRollerEl.style.setProperty("--roller-spin", `${spinOffset.toFixed(1)}px`);
+      }
+
+      // 3. 赭紅絲帶僅於收合時呈現，展開即鬆開淡出
+      if (tieRibbonEl) {
+        const tieOpacity = Math.max(0, 1 - pct / 18);
+        tieRibbonEl.style.opacity = tieOpacity.toFixed(3);
+      }
+
+      // 4. 15 片龍鱗頁交錯間距與 3D 翻開角度（收合 -64deg → 錯落翻閱 -22deg → 全景平鋪 0deg）
+      const leafW = isCompact ? 46 : 58;
+      const marginLeft = -(leafW - 6) + t * (leafW - 10);
+      const leafAngle = -64 * Math.pow(1 - t, 1.35);
+
+      leafEls.forEach((leaf, idx) => {
+        leaf.style.marginLeft = idx === 0 ? "0px" : `${marginLeft.toFixed(1)}px`;
+        leaf.style.setProperty("--leaf-angle", `${leafAngle.toFixed(1)}deg`);
       });
 
       presetBtns.forEach((btn) => {
         const presetVal = Number(btn.dataset.spread);
-        btn.classList.toggle("is-active", Math.abs(presetVal - pct) <= 8);
+        btn.classList.toggle("is-active", Math.abs(presetVal - pct) <= 6);
+      });
+
+      if (playLabel) {
+        playLabel.textContent = pct >= 92 ? "播放收合動畫" : "播放展開動畫";
+      }
+    }
+
+    function animateScrollTo(targetPct, durationMs = 1800) {
+      cancelScrollAnim();
+      if (REDUCED_MOTION.matches) {
+        updateScrollSpread(targetPct);
+        return;
+      }
+      const startPct = currentSpread;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / durationMs);
+        // 三次方緩入緩出（模擬雙手緩緩展卷手感）
+        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        updateScrollSpread(startPct + (targetPct - startPct) * eased);
+        if (p < 1) {
+          scrollAnimRaf = requestAnimationFrame(step);
+        } else {
+          scrollAnimRaf = null;
+        }
+      }
+      scrollAnimRaf = requestAnimationFrame(step);
+    }
+
+    playWorksIntroScrollFn = () => {
+      updateScrollSpread(0);
+      animateScrollTo(60, 1700);
+    };
+
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        if (currentSpread >= 92) {
+          animateScrollTo(0, 1500);
+        } else {
+          if (currentSpread > 15 && currentSpread < 92) {
+            animateScrollTo(100, 1500);
+          } else {
+            animateScrollTo(100, 2100);
+          }
+        }
       });
     }
 
-    rangeInput.addEventListener("input", (e) => updateScrollSpread(e.target.value));
-    presetBtns.forEach((btn) => {
-      btn.addEventListener("click", () => updateScrollSpread(btn.dataset.spread));
+    if (view3dBtn && rigEl) {
+      view3dBtn.addEventListener("click", () => {
+        const is3d = rigEl.classList.toggle("is-3d");
+        view3dBtn.classList.toggle("is-active", is3d);
+        view3dBtn.setAttribute("aria-pressed", String(is3d));
+        view3dBtn.textContent = is3d ? "立體俯視" : "正面平鋪";
+      });
+    }
+
+    rangeInput.addEventListener("input", (e) => {
+      cancelScrollAnim();
+      updateScrollSpread(e.target.value);
     });
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => animateScrollTo(Number(btn.dataset.spread), 1100));
+    });
+    window.addEventListener("resize", () => updateScrollSpread(currentSpread), { passive: true });
     updateScrollSpread(rangeInput.value);
 
     // 懸停或聚焦鱗頁時即時顯示標題
@@ -959,11 +1066,11 @@
         .to("#act1-text2", { opacity: 0, y: -38, duration: 0.06, ease: "power2.in" }, 0.4);
 
       // --- 階段 B（0.40 ~ 0.64）：撥開迷霧穿越轉場 ---
-      // 1) 迷霧從兩側與中央湧入包覆鏡頭
+      // 1) 迷霧從兩側與中央湧入包覆鏡頭（控制峰值不透明度避免過亮閃白）
       tl.fromTo(
         "#mist-portal .mist-center",
         { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1.25, duration: 0.1, ease: "power1.inOut" },
+        { opacity: 0.8, scale: 1.25, duration: 0.1, ease: "power1.inOut" },
         0.4
       ).to(
         "#mist-portal .mist-center",
@@ -974,7 +1081,7 @@
       tl.fromTo(
         "#mist-portal .mist-left",
         { opacity: 0, xPercent: -35, scale: 1.0 },
-        { opacity: 0.98, xPercent: 10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
+        { opacity: 0.82, xPercent: 10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
         0.41
       ).to(
         "#mist-portal .mist-left",
@@ -985,7 +1092,7 @@
       tl.fromTo(
         "#mist-portal .mist-right",
         { opacity: 0, xPercent: 35, scale: 1.0 },
-        { opacity: 0.98, xPercent: -10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
+        { opacity: 0.82, xPercent: -10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
         0.41
       ).to(
         "#mist-portal .mist-right",
@@ -1063,6 +1170,7 @@
     let isPlaying = false;
     let rafId = null;
     let lastTime = 0;
+    let virtualY = 0;
 
     function stopAutoScroll() {
       if (!isPlaying) return;
@@ -1070,6 +1178,9 @@
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
+      }
+      if (lenisInstance) {
+        lenisInstance.start();
       }
       toggleBtn.classList.remove("is-playing");
       toggleBtn.setAttribute("aria-pressed", "false");
@@ -1085,16 +1196,15 @@
       lastTime = now;
 
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY >= maxScroll - 2) {
+      if (virtualY >= maxScroll - 2) {
         stopAutoScroll();
         return;
       }
 
-      const nextY = Math.min(maxScroll, window.scrollY + speeds[speedIdx].pxPerSec * dt);
-      if (lenisInstance) {
-        lenisInstance.scrollTo(nextY, { immediate: true });
-      } else {
-        window.scrollTo(0, nextY);
+      virtualY = Math.min(maxScroll, virtualY + speeds[speedIdx].pxPerSec * dt);
+      window.scrollTo(0, virtualY);
+      if (typeof ScrollTrigger !== "undefined") {
+        ScrollTrigger.update();
       }
 
       rafId = requestAnimationFrame(tick);
@@ -1104,6 +1214,11 @@
       if (isPlaying || currentPage !== "story") return;
       isPlaying = true;
       lastTime = 0;
+      virtualY = window.scrollY;
+      // 自動捲動期間暫停 Lenis 慣性循環，避免雙重 scrollTo 搶奪造成畫面閃爍
+      if (lenisInstance) {
+        lenisInstance.stop();
+      }
       toggleBtn.classList.add("is-playing");
       toggleBtn.setAttribute("aria-pressed", "true");
       labelEl.textContent = "暫停捲動";
