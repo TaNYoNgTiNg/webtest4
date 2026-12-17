@@ -120,8 +120,8 @@
   // ==================== 頁面一：故事頁渲染 ====================
   function getSceneTheme(pageNum) {
     const n = Number(pageNum);
-    if (n >= 4 && n <= 7) return "warm";
-    if (n >= 8 && n <= 10) return "light";
+    if (n >= 4 && n <= 6) return "warm";
+    if (n >= 7 && n <= 9) return "light";
     return "cool";
   }
 
@@ -223,7 +223,7 @@
 
                   <div class="scene-body">
                     <div class="scene-meta">
-                      <span class="scale-pill">龍鱗裝・第 ${scene.page} / 15 頁</span>
+                      <span class="scale-pill">龍鱗裝・第 ${scene.page} / 12 頁</span>
                     </div>
                     <h3>${scene.title}</h3>
                     <p class="scene-plot">${scene.plot}</p>
@@ -623,7 +623,10 @@
     const allScenes = SITE_DATA.storyActs.flatMap((a) => a.scenes);
     const trackEl = document.getElementById("scroll-scales-track");
     const readoutEl = document.getElementById("sim-live-readout");
+    const sliderEl = document.getElementById("scroll-spread-slider");
+    const spreadValueEl = document.getElementById("scroll-spread-value");
     const sheetEl = document.getElementById("scroll-backing-sheet");
+    const innerCanvasEl = sheetEl ? sheetEl.querySelector(".scroll-inner-canvas") : null;
     const rightRollerEl = document.getElementById("scroll-roller-right");
     const tieRibbonEl = document.getElementById("scroll-tie-ribbon");
     const shadowEl = document.getElementById("scroll-pedestal-shadow");
@@ -650,18 +653,20 @@
       })
       .join("");
 
-    const rangeInput = document.getElementById("scale-unroll-range");
-    const stateLabel = document.getElementById("sim-state-label");
     const presetBtns = document.querySelectorAll(".sim-preset-btn");
     const leafEls = Array.from(trackEl.querySelectorAll(".dragon-scale-leaf"));
 
-    let currentSpread = 60;
+    let currentSpread = 100;
+    let scrollVelocity = 0;
     let scrollAnimRaf = null;
 
-    function cancelScrollAnim() {
+    function cancelScrollAnim(resetVelocity = true) {
       if (scrollAnimRaf) {
         cancelAnimationFrame(scrollAnimRaf);
         scrollAnimRaf = null;
+      }
+      if (resetVelocity) {
+        scrollVelocity = 0;
       }
     }
 
@@ -671,15 +676,16 @@
       const t = pct / 100;
       const isCompact = window.innerWidth <= 640;
 
-      rangeInput.value = String(Math.round(pct));
-      stateLabel.textContent = `展開度 ${Math.round(pct)}%`;
-
-      // 1. 綾錦底卷寬度隨展開度平滑伸縮（0% 緊密收合 → 100% 完整全景）
-      const minW = 28;
-      const maxW = isCompact ? 620 : 880;
+      // 1. 綾錦底卷寬度隨展開度平滑伸縮（0% 緊密收合 → 100% 完整全景，未展開頁面隱藏於右軸內）
+      const minW = 18;
+      const maxW = isCompact ? 636 : 852;
       const sheetW = minW + (maxW - minW) * t;
       if (sheetEl) sheetEl.style.setProperty("--scroll-sheet-w", `${sheetW.toFixed(1)}px`);
       if (shadowEl) shadowEl.style.setProperty("--shadow-w", `${(sheetW + 64).toFixed(1)}px`);
+      if (innerCanvasEl) {
+        const revealAlpha = Math.min(1, pct / 4);
+        innerCanvasEl.style.opacity = revealAlpha.toFixed(3);
+      }
 
       // 2. 右側實木卷軸旋轉高光位移
       if (rightRollerEl) {
@@ -689,69 +695,89 @@
 
       // 3. 赭紅絲帶僅於收合時呈現，展開即鬆開淡出
       if (tieRibbonEl) {
-        const tieOpacity = Math.max(0, 1 - pct / 18);
+        const tieOpacity = Math.max(0, 1 - pct / 12);
         tieRibbonEl.style.opacity = tieOpacity.toFixed(3);
       }
 
-      // 4. 15 片龍鱗頁交錯間距與 3D 翻開角度（收合 -64deg → 錯落翻閱 -22deg → 全景平鋪 0deg）
-      const leafW = isCompact ? 46 : 58;
-      const marginLeft = -(leafW - 6) + t * (leafW - 10);
-      const leafAngle = -64 * Math.pow(1 - t, 1.35);
+      // 4. 12 片龍鱗頁維持 1:1 原始尺寸與平鋪不擠壓變形；隨卷軸拉開逐頁顯露
+      const leafW = isCompact ? 46 : 64;
+      const trackStartX = 68; // 左側留白 14px + 題簽 44px + 間距 10px
 
       leafEls.forEach((leaf, idx) => {
-        leaf.style.marginLeft = idx === 0 ? "0px" : `${marginLeft.toFixed(1)}px`;
-        leaf.style.setProperty("--leaf-angle", `${leafAngle.toFixed(1)}deg`);
+        const leafStartX = trackStartX + idx * leafW;
+        const isStillRolled = leafStartX >= sheetW - 4;
+        leaf.classList.toggle("is-rolled", isStillRolled);
+        leaf.tabIndex = isStillRolled ? -1 : 0;
       });
+
+      const roundedPct = Math.round(pct);
+      if (sliderEl && Number(sliderEl.value) !== roundedPct) {
+        sliderEl.value = String(roundedPct);
+      }
+      if (spreadValueEl) {
+        spreadValueEl.textContent = `${roundedPct}%`;
+      }
 
       presetBtns.forEach((btn) => {
         const presetVal = Number(btn.dataset.spread);
-        btn.classList.toggle("is-active", Math.abs(presetVal - pct) <= 6);
+        const isActive = presetVal === 0 ? pct <= 5 : pct >= 95;
+        btn.classList.toggle("is-active", isActive);
       });
 
       if (playLabel) {
-        playLabel.textContent = pct >= 92 ? "播放收合動畫" : "播放展開動畫";
+        playLabel.textContent = pct >= 50 ? "播放收合動畫" : "播放展開動畫";
       }
     }
 
-    function animateScrollTo(targetPct, durationMs = 1800) {
-      cancelScrollAnim();
+    // 物理阻尼展卷（略過阻尼 ζ ≈ 1.08，無回彈、起勢沉穩、收尾綿長如實木手卷）
+    function animateScrollTo(targetPct, { stiffness = 6.2, damping = 5.35 } = {}) {
+      cancelScrollAnim(false);
       if (REDUCED_MOTION.matches) {
+        scrollVelocity = 0;
         updateScrollSpread(targetPct);
         return;
       }
-      const startPct = currentSpread;
-      const startTime = performance.now();
+      let lastTime = performance.now();
 
       function step(now) {
-        const elapsed = now - startTime;
-        const p = Math.min(1, elapsed / durationMs);
-        // 三次方緩入緩出（模擬雙手緩緩展卷手感）
-        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        updateScrollSpread(startPct + (targetPct - startPct) * eased);
-        if (p < 1) {
-          scrollAnimRaf = requestAnimationFrame(step);
-        } else {
-          scrollAnimRaf = null;
+        const dt = Math.min((now - lastTime) / 1000, 0.032);
+        lastTime = now;
+
+        // 兩段子步積分確保高更新率螢幕下阻尼曲線完全一致
+        const subDt = dt * 0.5;
+        let nextVal = currentSpread;
+        for (let i = 0; i < 2; i++) {
+          const force = (targetPct - nextVal) * stiffness;
+          const accel = force - scrollVelocity * damping;
+          scrollVelocity += accel * subDt;
+          nextVal += scrollVelocity * subDt;
         }
+
+        if (Math.abs(targetPct - nextVal) < 0.08 && Math.abs(scrollVelocity) < 0.15) {
+          scrollVelocity = 0;
+          updateScrollSpread(targetPct);
+          scrollAnimRaf = null;
+          return;
+        }
+
+        updateScrollSpread(nextVal);
+        scrollAnimRaf = requestAnimationFrame(step);
       }
       scrollAnimRaf = requestAnimationFrame(step);
     }
 
     playWorksIntroScrollFn = () => {
+      scrollVelocity = 0;
       updateScrollSpread(0);
-      animateScrollTo(60, 1700);
+      animateScrollTo(100);
     };
 
     if (playBtn) {
       playBtn.addEventListener("click", () => {
-        if (currentSpread >= 92) {
-          animateScrollTo(0, 1500);
+        if (currentSpread >= 50) {
+          animateScrollTo(0);
         } else {
-          if (currentSpread > 15 && currentSpread < 92) {
-            animateScrollTo(100, 1500);
-          } else {
-            animateScrollTo(100, 2100);
-          }
+          animateScrollTo(100);
         }
       });
     }
@@ -765,15 +791,18 @@
       });
     }
 
-    rangeInput.addEventListener("input", (e) => {
-      cancelScrollAnim();
-      updateScrollSpread(e.target.value);
-    });
+    if (sliderEl) {
+      sliderEl.addEventListener("input", () => {
+        cancelScrollAnim(true);
+        updateScrollSpread(sliderEl.value);
+      });
+    }
+
     presetBtns.forEach((btn) => {
-      btn.addEventListener("click", () => animateScrollTo(Number(btn.dataset.spread), 1100));
+      btn.addEventListener("click", () => animateScrollTo(Number(btn.dataset.spread)));
     });
     window.addEventListener("resize", () => updateScrollSpread(currentSpread), { passive: true });
-    updateScrollSpread(rangeInput.value);
+    updateScrollSpread(100);
 
     // 懸停或聚焦鱗頁時即時顯示標題
     const showLeafHint = (e) => {
@@ -1117,6 +1146,202 @@
       gsap.ticker.lagSmoothing(0);
     }
 
+    // 2.5 生成輕量化三層大中小獨立雲海（9 朵無縫巨雲＋12 朵中層主雲＋10 朵前景小雲＝31 朵，無屏閃放射撥開）
+    const openingCloudsEl = document.getElementById("s1-opening-clouds");
+    const openingCloudSpecs = [];
+    if (openingCloudsEl && !openingCloudsEl.querySelector(".s1-part-cloud")) {
+      const frag = document.createDocumentFragment();
+
+      const addOpeningCloud = ({
+        src,
+        tierClass,
+        leftPct,
+        topPct,
+        widthVw,
+        minWidthPx,
+        flipX,
+        rotate,
+        initialOpacity,
+        outX,
+        outY,
+        endScale,
+        duration,
+        startAt
+      }) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.className = `s1-part-cloud ${tierClass}`;
+        img.setAttribute("aria-hidden", "true");
+        img.style.left = `${leftPct.toFixed(1)}%`;
+        img.style.top = `${topPct.toFixed(1)}%`;
+        img.style.width = `${widthVw.toFixed(1)}vw`;
+        if (minWidthPx) img.style.minWidth = minWidthPx;
+        img.style.opacity = String(initialOpacity);
+        img.style.transform = `rotate(${rotate}deg) scaleX(${flipX})`;
+        frag.appendChild(img);
+
+        openingCloudSpecs.push({
+          el: img,
+          flipX,
+          rotate,
+          initialOpacity,
+          outX,
+          outY,
+          endScale,
+          duration,
+          startAt
+        });
+      };
+
+      // 1) 18 朵腹尾互補的底層密實巨雲（4 列 × 4 欄確保雲腹橫跨 -12%~106%、縱跨 -18%~106% 完全無縫＋中央雙鎖心）
+      const backRows = [-18, 10, 36, 62];
+      const backCols = [
+        { left: -12, src: "scene/scene-1/cloud_5.png", flip: 1 },
+        { left: 10, src: "scene/scene-1/cloud_5.png", flip: 1 },
+        { left: 18, src: "scene/scene-1/cloud_4.png", flip: 1 },
+        { left: 42, src: "scene/scene-1/cloud_4.png", flip: 1 }
+      ];
+      const backSpots = [];
+      backRows.forEach((topVal, rIdx) => {
+        backCols.forEach((colCfg, cIdx) => {
+          const jitterX = (Math.random() - 0.5) * 4;
+          const jitterY = (Math.random() - 0.5) * 4;
+          backSpots.push({
+            left: colCfg.left + jitterX,
+            top: topVal + jitterY,
+            src: colCfg.src,
+            flip: colCfg.flip,
+            widthVw: 66 + Math.random() * 10,
+            bellyOffsetX: colCfg.src.includes("cloud_5") ? 0.28 : 0.68,
+            rIdx,
+            cIdx
+          });
+        });
+      });
+      // 中央雙鎖心巨雲（兩個厚雲腹直接交疊封死正中央）
+      backSpots.push(
+        {
+          left: 12,
+          top: 22,
+          src: "scene/scene-1/cloud_5.png",
+          flip: 1,
+          widthVw: 72,
+          bellyOffsetX: 0.28
+        },
+        {
+          left: 16,
+          top: 24,
+          src: "scene/scene-1/cloud_4.png",
+          flip: 1,
+          widthVw: 72,
+          bellyOffsetX: 0.68
+        }
+      );
+
+      backSpots.forEach((spot) => {
+        const widthVw = spot.widthVw;
+        const centerX = spot.left + widthVw * spot.bellyOffsetX;
+        const centerY = spot.top + 22;
+        const dx = centerX - 50;
+        const dy = centerY - 50;
+        const distNorm = Math.min(1, Math.hypot(dx, dy) / 72);
+        const rotate = Number(((Math.random() - 0.5) * 5).toFixed(1));
+
+        addOpeningCloud({
+          src: spot.src,
+          tierClass: "s1-tier-back",
+          leftPct: spot.left,
+          topPct: spot.top,
+          widthVw,
+          minWidthPx: "480px",
+          flipX: spot.flip,
+          rotate,
+          initialOpacity: 1,
+          outX: (dx >= 0 ? 1 : -1) * (88 + Math.random() * 20),
+          outY: dy * 0.65,
+          endScale: 1.14 + Math.random() * 0.08,
+          duration: 0.19 + Math.random() * 0.03,
+          startAt: Number((0.015 + distNorm * 0.02).toFixed(3))
+        });
+      });
+
+      // 2) 10 朵中層錯落主雲（5 欄 × 2 列，cloud_1 / 3 / 4 / 5，寬度 28–42vw）
+      const midSources = [
+        "scene/scene-1/cloud_1.png",
+        "scene/scene-1/cloud_3.png",
+        "scene/scene-1/cloud_4.png",
+        "scene/scene-1/cloud_5.png"
+      ];
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 5; col++) {
+          const leftPct = col * 21 - 8 + (Math.random() - 0.5) * 10;
+          const topPct = row * 44 + 4 + (Math.random() - 0.5) * 14;
+          const widthVw = 28 + Math.random() * 14;
+          const centerX = leftPct + widthVw * 0.5;
+          const centerY = topPct + 14;
+          const dx = centerX - 50;
+          const dy = centerY - 50;
+          const distNorm = Math.min(1, Math.hypot(dx, dy) / 72);
+
+          addOpeningCloud({
+            src: midSources[Math.floor(Math.random() * midSources.length)],
+            tierClass: "s1-tier-mid",
+            leftPct,
+            topPct,
+            widthVw,
+            minWidthPx: "",
+            flipX: Math.random() > 0.5 ? 1 : -1,
+            rotate: Number(((Math.random() - 0.5) * 14).toFixed(1)),
+            initialOpacity: Number((0.94 + Math.random() * 0.06).toFixed(2)),
+            outX: (dx >= 0 ? 1 : -1) * (102 + Math.random() * 28),
+            outY: dy * 0.75,
+            endScale: 1.2 + Math.random() * 0.1,
+            duration: 0.16 + Math.random() * 0.03,
+            startAt: Number((0.005 + distNorm * 0.022).toFixed(3))
+          });
+        }
+      }
+
+      // 3) 8 朵前景精緻小雲（4 欄 × 2 列，cloud_1 / 2 / 3，寬度 14–24vw）
+      const frontSources = [
+        "scene/scene-1/cloud_1.png",
+        "scene/scene-1/cloud_2.png",
+        "scene/scene-1/cloud_3.png"
+      ];
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 4; col++) {
+          const leftPct = col * 25 + (Math.random() - 0.5) * 12;
+          const topPct = row * 46 + 10 + (Math.random() - 0.5) * 16;
+          const widthVw = 14 + Math.random() * 10;
+          const centerX = leftPct + widthVw * 0.5;
+          const centerY = topPct + 10;
+          const dx = centerX - 50;
+          const dy = centerY - 50;
+          const distNorm = Math.min(1, Math.hypot(dx, dy) / 72);
+
+          addOpeningCloud({
+            src: frontSources[Math.floor(Math.random() * frontSources.length)],
+            tierClass: "s1-tier-front",
+            leftPct,
+            topPct,
+            widthVw,
+            minWidthPx: "140px",
+            flipX: Math.random() > 0.5 ? 1 : -1,
+            rotate: Number(((Math.random() - 0.5) * 18).toFixed(1)),
+            initialOpacity: Number((0.9 + Math.random() * 0.08).toFixed(2)),
+            outX: (dx >= 0 ? 1 : -1) * (120 + Math.random() * 35),
+            outY: dy * 0.85,
+            endScale: 1.28 + Math.random() * 0.1,
+            duration: 0.13 + Math.random() * 0.03,
+            startAt: Number((distNorm * 0.02).toFixed(3))
+          });
+        }
+      }
+
+      openingCloudsEl.appendChild(frag);
+    }
+
     // 3. GSAP ScrollTrigger 兩幕一鏡到底時間軸（第一幕 → 撥開迷霧穿越 → 第二幕）
     if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
       gsap.registerPlugin(ScrollTrigger);
@@ -1131,108 +1356,115 @@
         }
       });
 
-      // --- 階段 A（0.00 ~ 0.48）：第一幕四層視差推進（前景錨定底邊放大，絕不露出底緣切邊） ---
-      tl.to("#act-1 .s1-bg", { scale: 1.2, xPercent: 2, yPercent: 2, duration: 0.48, ease: "none" }, 0);
-      tl.to("#act-1 .s1-mg", { scale: 1.18, yPercent: 1.5, duration: 0.48, ease: "none" }, 0);
-      tl.to("#act-1 .s1-fg-left", { scale: 1.34, xPercent: -4, yPercent: 0, duration: 0.48, ease: "none" }, 0);
-      tl.to("#act-1 .s1-fg-right", { scale: 1.36, xPercent: 4, yPercent: 0, duration: 0.48, ease: "none" }, 0);
+      // --- 階段 A（0.00 ~ 0.48）：三層雲海撥開 → 臺灣群山島嶼維持原比例、雲朵自動飄動與文字上浮 ---
+      // 36 朵大中小雲朵分層向外撥開（不放大，僅水平／垂直移開並淡出）
+      openingCloudSpecs.forEach((spec) => {
+        tl.fromTo(
+          spec.el,
+          {
+            xPercent: 0,
+            yPercent: 0,
+            rotation: spec.rotate,
+            scaleX: spec.flipX,
+            scaleY: 1,
+            autoAlpha: spec.initialOpacity
+          },
+          {
+            xPercent: spec.outX,
+            yPercent: spec.outY,
+            rotation: spec.rotate,
+            scaleX: spec.flipX,
+            scaleY: 1,
+            autoAlpha: 0,
+            duration: spec.duration,
+            ease: "power2.out"
+          },
+          spec.startAt
+        );
+      });
 
       // 底部滾動提示快速淡出
       tl.to("#act1-scroll-cue", { opacity: 0, y: 12, duration: 0.05, ease: "power1.out" }, 0.02);
 
-      // 第一幕敘事文字（鱗頁 01 → 鱗頁 02）
-      tl.to("#act1-text1", { opacity: 1, y: 0, duration: 0.07, ease: "power2.out" }, 0.05)
-        .to("#act1-text1", { opacity: 0, y: -38, duration: 0.07, ease: "power2.in" }, 0.2);
+      // 第一幕敘事文字（單張字卡：待雲層撥開後於 0.16 浮現，0.33 往上淡出銜接俯衝轉場）
+      tl.to("#act1-text1", { opacity: 1, y: 0, duration: 0.06, ease: "power2.out" }, 0.16)
+        .to("#act1-text1", { opacity: 0, y: -38, duration: 0.05, ease: "power2.in" }, 0.33);
 
-      tl.to("#act1-text2", { opacity: 1, y: 0, duration: 0.07, ease: "power2.out" }, 0.27)
-        .to("#act1-text2", { opacity: 0, y: -38, duration: 0.06, ease: "power2.in" }, 0.4);
-
-      // --- 階段 B（0.40 ~ 0.64）：撥開迷霧穿越轉場 ---
-      // 1) 迷霧從兩側與中央湧入包覆鏡頭（控制峰值不透明度避免過亮閃白）
-      tl.fromTo(
-        "#mist-portal .mist-center",
-        { opacity: 0, scale: 0.8 },
-        { opacity: 0.8, scale: 1.25, duration: 0.1, ease: "power1.inOut" },
+      // --- 階段 B（0.38 ~ 0.72）：地圖高速放大俯衝穿透 → 採用第一幕手繪雲海向內收攏包覆 → 再次撥開進入第二幕 ---
+      // 1) 俯衝穿透臺灣島嶼中央群峰
+      tl.to(
+        "#act-1 .s1-bg",
+        { scale: 3.4, duration: 0.16, ease: "power2.in" },
+        0.38
+      );
+      tl.to(
+        "#scene-1-group .s1-drift-cloud",
+        { autoAlpha: 0, duration: 0.08, ease: "power2.in" },
         0.4
-      ).to(
-        "#mist-portal .mist-center",
-        { opacity: 0, scale: 1.85, duration: 0.13, ease: "power2.out" },
-        0.5
       );
 
-      tl.fromTo(
-        "#mist-portal .mist-left",
-        { opacity: 0, xPercent: -35, scale: 1.0 },
-        { opacity: 0.82, xPercent: 10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
-        0.41
-      ).to(
-        "#mist-portal .mist-left",
-        { opacity: 0, xPercent: -115, scale: 1.4, duration: 0.14, ease: "power2.out" },
-        0.51
-      );
+      // 2) 與第一幕開場相同的 36 朵手繪大中小雲朵，從四周向內收攏包覆畫面（0.40 → 0.525），
+      //    完全覆蓋後再於 0.54 → 0.72 再次向外撥開顯露第二幕
+      openingCloudSpecs.forEach((spec) => {
+        const gatherStart = Number((0.4 + spec.startAt * 0.6).toFixed(3));
+        const gatherDur = Number((0.09 + (spec.duration - 0.13) * 0.25).toFixed(3));
+        const reopenStart = Number((0.54 + spec.startAt * 0.85).toFixed(3));
+        const reopenDur = Number((spec.duration * 0.82).toFixed(3));
 
-      tl.fromTo(
-        "#mist-portal .mist-right",
-        { opacity: 0, xPercent: 35, scale: 1.0 },
-        { opacity: 0.82, xPercent: -10, scale: 1.12, duration: 0.1, ease: "power1.inOut" },
-        0.41
-      ).to(
-        "#mist-portal .mist-right",
-        { opacity: 0, xPercent: 115, scale: 1.4, duration: 0.14, ease: "power2.out" },
-        0.51
-      );
+        // 向內收攏合圍
+        tl.to(
+          spec.el,
+          {
+            xPercent: 0,
+            yPercent: 0,
+            autoAlpha: spec.initialOpacity,
+            duration: gatherDur,
+            ease: "power2.inOut"
+          },
+          gatherStart
+        );
 
-      // 1.5) 中式金線卷雲從左右合攏再優雅向兩側撥開，迷霧粒子同步湧動
-      tl.fromTo(
-        "#mist-portal .cloud-left",
-        { opacity: 0, xPercent: -48, yPercent: 6, scale: 0.96 },
-        { opacity: 0.96, xPercent: 8, yPercent: 0, scale: 1.08, duration: 0.1, ease: "power1.inOut" },
-        0.41
-      ).to(
-        "#mist-portal .cloud-left",
-        { opacity: 0, xPercent: -118, yPercent: -6, scale: 1.32, duration: 0.15, ease: "power2.out" },
-        0.51
-      );
+        // 切換完成後再次向外撥開
+        tl.to(
+          spec.el,
+          {
+            xPercent: spec.outX,
+            yPercent: spec.outY,
+            autoAlpha: 0,
+            duration: reopenDur,
+            ease: "power2.out"
+          },
+          reopenStart
+        );
+      });
 
-      tl.fromTo(
-        "#mist-portal .cloud-right",
-        { opacity: 0, xPercent: 48, yPercent: -6, scale: 0.96 },
-        { opacity: 0.96, xPercent: -8, yPercent: 0, scale: 1.08, duration: 0.1, ease: "power1.inOut" },
-        0.41
-      ).to(
-        "#mist-portal .cloud-right",
-        { opacity: 0, xPercent: 118, yPercent: 6, scale: 1.32, duration: 0.15, ease: "power2.out" },
-        0.51
-      );
-
+      // 穿雲瞬間點綴金砂水霧微粒
       tl.fromTo(
         "#mist-particles",
         { opacity: 0 },
-        { opacity: 1, duration: 0.08, ease: "power1.out" },
-        0.39
+        { opacity: 0.85, duration: 0.07, ease: "power1.out" },
+        0.44
       ).to(
         "#mist-particles",
-        { opacity: 0, duration: 0.14, ease: "power2.out" },
-        0.54
+        { opacity: 0, duration: 0.12, ease: "power2.out" },
+        0.57
       );
 
-      // 2) 第一幕往前穿入迷霧消散，第二幕自迷霧後方清晰浮現（全程 scale >= 1，不縮邊穿幫）
-      tl.to("#scene-1-group", { scale: 1.12, autoAlpha: 0, duration: 0.1, ease: "power2.in" }, 0.45);
+      // 3) 趁 36 朵手繪雲朵於 0.51~0.53 完全封滿畫面時無縫切換第一幕 → 第二幕
+      tl.to("#scene-1-group", { autoAlpha: 0, duration: 0.03, ease: "none" }, 0.505);
       tl.fromTo(
         "#scene-2-group",
-        { autoAlpha: 0, scale: 1.06 },
-        { autoAlpha: 1, scale: 1, duration: 0.12, ease: "power2.out" },
-        0.47
+        { autoAlpha: 0, scale: 1.08 },
+        { autoAlpha: 1, scale: 1, duration: 0.09, ease: "power2.out" },
+        0.51
       );
 
-      // --- 階段 C（0.52 ~ 1.00）：第二幕雲海群峰與旅人視差推進（錨定底邊，絕不露出底緣切邊） ---
-      tl.to("#act-1 .s2-bg", { scale: 1.2, xPercent: -2, yPercent: 2, duration: 0.48, ease: "none" }, 0.52);
-      tl.to("#act-1 .s2-mg", { scale: 1.24, xPercent: 3.5, yPercent: 0, duration: 0.48, ease: "none" }, 0.52);
-      tl.to("#act-1 .s2-fg", { scale: 1.22, xPercent: -3, yPercent: 0, duration: 0.48, ease: "none" }, 0.52);
+      // --- 階段 C（0.58 ~ 1.00）：第二幕雷雨護民緩緩推進（週期性雷光由 CSS 獨立控制） ---
+      tl.to("#act-1 .s2-main", { scale: 1.12, duration: 0.42, ease: "none" }, 0.58);
 
-      // 第二幕敘事文字（鱗頁 03：撥霧入山）
-      tl.to("#act2-text1", { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, 0.64)
-        .to("#act2-text1", { opacity: 0, y: -36, duration: 0.08, ease: "power2.in" }, 0.88);
+      // 第二幕敘事文字（待手繪雲海再次撥開後浮現）
+      tl.to("#act2-text1", { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, 0.69)
+        .to("#act2-text1", { opacity: 0, y: -36, duration: 0.08, ease: "power2.in" }, 0.89);
     }
   }
 
@@ -1240,15 +1472,10 @@
   function initAutoScroll() {
     const toggleBtn = document.getElementById("btn-autoscroll");
     const labelEl = document.getElementById("autoscroll-label");
-    const speedBtn = document.getElementById("btn-autoscroll-speed");
     if (!toggleBtn || !labelEl) return;
 
-    const speeds = [
-      { label: "1x", pxPerSec: 82 },
-      { label: "1.5x", pxPerSec: 132 },
-      { label: "2x", pxPerSec: 195 }
-    ];
-    let speedIdx = 0;
+    // 固定 1.5 倍速（132 px/sec）
+    const AUTO_SCROLL_PX_PER_SEC = 132;
     let isPlaying = false;
     let rafId = null;
     let lastTime = 0;
@@ -1283,7 +1510,7 @@
         return;
       }
 
-      virtualY = Math.min(maxScroll, virtualY + speeds[speedIdx].pxPerSec * dt);
+      virtualY = Math.min(maxScroll, virtualY + AUTO_SCROLL_PX_PER_SEC * dt);
       window.scrollTo(0, virtualY);
       if (typeof ScrollTrigger !== "undefined") {
         ScrollTrigger.update();
@@ -1314,13 +1541,6 @@
         startAutoScroll();
       }
     });
-
-    if (speedBtn) {
-      speedBtn.addEventListener("click", () => {
-        speedIdx = (speedIdx + 1) % speeds.length;
-        speedBtn.textContent = speeds[speedIdx].label;
-      });
-    }
 
     // 使用者手動介入滾動時自動暫停（不搶控制權）
     window.addEventListener("wheel", stopAutoScroll, { passive: true });

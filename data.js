@@ -16,7 +16,7 @@ const SITE_DATA = {
     ]
   },
 
-  // 故事四幕與 15 頁龍鱗裝分鏡（對應企劃書表 8、表 3）
+  // 故事四幕與 12 頁龍鱗裝分鏡（對應企劃書表 8、表 3）
   storyActs: [
     {
       id: "act-1",
@@ -27,8 +27,8 @@ const SITE_DATA = {
       scenes: [
         {
           page: "01",
-          title: "板塊隆起，巨靈初現",
-          plot: "遠古時代臺灣經板塊碰撞隆起，五大山脈化身為高大的山脈巨靈，靜靜矗立於島嶼之上守護土地。",
+          title: "蒼海隆脊・五脈初生",
+          plot: "太平洋上，一座名為福爾摩沙的島嶼，在板塊碰撞中緩緩隆起，五大山脈也隨之誕生，化作守護這片土地的巨靈。",
           scienceTag: "板塊運動",
           scienceDetail: "歐亞板塊與菲律賓海板塊劇烈碰撞擠壓，歷經數百萬年蓬萊造山運動，隆起形塑臺灣五大山脈的壯闊地形。",
           motif: "uplift",
@@ -50,7 +50,7 @@ const SITE_DATA = {
       roman: "貳",
       title: "暴雨迷途・傷痕走馬燈",
       subtitle: "步入岩壁深處，看見山脈百年的記憶",
-      range: "鱗頁 03 — 07",
+      range: "鱗頁 03 — 06",
       scenes: [
         {
           page: "03",
@@ -63,39 +63,30 @@ const SITE_DATA = {
         },
         {
           page: "04",
-          title: "岩壁裂紋，山脈之痛",
-          plot: "獵人進入洞穴避難，借著微光驚覺四周岩壁佈滿撕裂紋路，那正是山脈歷經災害留下的深層傷口。",
-          scienceTag: "構造地質",
-          scienceDetail: "地震應力與斷層反覆錯動，會在岩層內部造成密集的岩體節理、破裂面與崩塌痕跡，成為脆弱的結構弱面。",
+          title: "岩壁裂紋，時空長廊",
+          plot: "獵人進入洞穴避難，驚覺四周岩壁佈滿山脈歷經災害留下的深層撕裂傷口；向深處探索時，裂紋忽然發光活化，扭曲展開成重現百年記憶的時空長廊。",
+          scienceTag: "構造地質與地景記憶",
+          scienceDetail: "地震應力與斷層反覆錯動會在岩層內部造成密集節理、破裂面與崩塌痕跡；每一道斷崖都記錄著島嶼的地質演變與極端氣候警訊。",
           motif: "fissure",
           image: "images/story/scene-04.jpg"
         },
         {
           page: "05",
-          title: "微光活化，時空長廊",
-          plot: "獵人懷著敬畏向洞穴深處探索，岩壁上的裂縫紋路忽然發光活化，扭曲展開成一條時空長廊，重現山脈數百年的記憶。",
-          scienceTag: "地景記憶",
-          scienceDetail: "每一道斷崖與崩塌地皆記錄著島嶼的地質演變與極端氣候事件，是大地寫給人類的環境警訊。",
-          motif: "corridor",
-          image: "images/story/scene-05.jpg"
-        },
-        {
-          page: "06",
           title: "脊樑擋颱，王者頂震",
           plot: "走馬燈在長廊中流轉，呈現中央山脈如沉穩戰士阻擋強颱、玉山山脈如孤傲王者承接強震的故事與傷痕。",
           scienceTag: "地質差異與強震紀錄",
           scienceDetail: "中央山脈以變質岩為主，抗風化力強，卻仍於 921 地震、桃芝颱風與 2024 年花蓮規模 7.2 地震中重創太魯閣與中橫；玉山則呈現顯著的高山寒凍風化與斷層裂隙。",
           motif: "ridge",
-          image: "images/story/scene-06.jpg"
+          image: "images/story/scene-05.jpg"
         },
         {
-          page: "07",
+          page: "06",
           title: "崩塌侵蝕，三脈之劫",
           plot: "畫面接續流轉，呈現雪山集水區的水土流失、阿里山年輕岩層的崩塌土石流，以及海岸山脈直面太平洋海浪侵蝕的姿態。",
           scienceTag: "區域生態地質災害",
           scienceDetail: "民國 93 年艾利颱風重創雪霸觀霧台 122 線；民國 98 年莫拉克颱風造成台 18 線阿里山公路 117 處邊坡崩塌、47 處路基流失；海岸山脈則長期承受海浪拍擊侵蝕。",
           motif: "erosion",
-          image: "images/story/scene-07.jpg"
+          image: "images/story/scene-06.jpg"
         }
       ]
     },
@@ -104,43 +95,34 @@ const SITE_DATA = {
       roman: "參",
       title: "純白聖境・護符之約",
       subtitle: "從敬畏走向互惠，承接修復大地的智慧",
-      range: "鱗頁 08 — 11",
+      range: "鱗頁 07 — 09",
       scenes: [
         {
-          page: "08",
-          title: "走馬燈散，純白聖境",
-          plot: "走馬燈播放完畢後緩緩消散，幽暗洞穴退去，轉化為一片純白無瑕、寧靜莊嚴的聖潔空間。",
-          scienceTag: "傳統生態知識 TEK",
-          scienceDetail: "傳統生態知識（Traditional Ecological Knowledge）強調自然互惠倫理，提醒人類在享受自然資源的同時，亦承擔守護環境的道德責任。",
-          motif: "sanctuary",
-          image: "images/story/scene-08.jpg"
-        },
-        {
-          page: "09",
-          title: "五脈顯現，交付柔光",
-          plot: "五位山脈化身同時顯現於聖境之中，眼神溫和而充滿期盼，將一枚散發柔光的五邊形護身符鄭重交給獵人。",
-          scienceTag: "人與自然的互惠",
-          scienceDetail: "「山守人，人守山」並非單向索取，而是建立在理解與尊重之上的雙向守護契約。",
+          page: "07",
+          title: "純白聖境，五脈顯現",
+          plot: "走馬燈消散後洞穴化為純白無瑕的聖潔空間；五位山脈化身同時顯現，眼神溫和而充滿期盼，將一枚散發柔光的五邊形護身符鄭重交給獵人。",
+          scienceTag: "傳統生態知識 TEK 與自然互惠",
+          scienceDetail: "傳統生態知識（TEK）強調人與自然的互惠倫理，「山守人，人守山」並非單向索取，而是建立在理解與責任之上的雙向守護契約。",
           motif: "talisman",
-          image: "images/story/scene-09.jpg"
+          image: "images/story/scene-07.jpg"
         },
         {
-          page: "10",
+          page: "08",
           title: "雨過天晴，掌心溫熱",
           plot: "獵人驚醒，發現自己仍身處原本的岩洞之中。洞外雨過天晴，而那枚護身符真實地留在掌心，傳遞著溫熱。",
           scienceTag: "覺察與行動起點",
           scienceDetail: "當人們不再只將山林視為觀光景觀，而看見其脆弱與付出，保育的意識便真正萌芽。",
           motif: "dawn",
-          image: "images/story/scene-10.jpg"
+          image: "images/story/scene-08.jpg"
         },
         {
-          page: "11",
+          page: "09",
           title: "展開護符，修復智慧",
           plot: "獵人打開護身符，發現其中細密記載著生態復育、原生植栽養護與低衝擊生態工法等修復山林的智慧。",
           scienceTag: "水土保持與近自然工法",
           scienceDetail: "包含深根系原生植物固土、打樁編柵、阿里山台 18 線 86.3K「無框架工法」（土石再利用與坡面植生），以及雪山主東峰低度開發之木石階、木棧道與排水修復。",
           motif: "wisdom",
-          image: "images/story/scene-11.jpg"
+          image: "images/story/scene-09.jpg"
         }
       ]
     },
@@ -149,43 +131,34 @@ const SITE_DATA = {
       roman: "肆",
       title: "歸村共築・永續共生",
       subtitle: "以雙手回應山脈，讓契約代代相傳",
-      range: "鱗頁 12 — 15",
+      range: "鱗頁 10 — 12",
       scenes: [
         {
-          page: "12",
+          page: "10",
           title: "營火夜話，喚醒共識",
           plot: "獵人帶著護身符回到村落，在溫暖的營火旁向老少村人們講述洞中的奇幻歷程，以及山脈默默承受的痛苦。",
           scienceTag: "社群參與式保育",
           scienceDetail: "透過在地溝通、故事轉譯與知識傳播，能拉近民眾與氣候災害議題的距離，建立社區共有的防災與環保共識。",
           motif: "campfire",
-          image: "images/story/scene-12.jpg"
+          image: "images/story/scene-10.jpg"
         },
         {
-          page: "13",
+          page: "11",
           title: "攜手入山，手作復育",
           plot: "村民們在獵人帶領下走入山林，運用護身符中的智慧進行原生樹種植栽復育與友善環境的生態工法。",
           scienceTag: "林業與水保實務",
           scienceDetail: "居民實際參與造林與「手作步道」維護，減少登山踩踏造成的植被退化與土砂流失，落實山坡地保育。",
           motif: "restoration",
-          image: "images/story/scene-13.jpg"
+          image: "images/story/scene-11.jpg"
         },
         {
-          page: "14",
-          title: "五脈交織，人山共生",
-          plot: "綠意盎然的山脈全景之中，五位山靈的身影與山林、和諧工作的人們交織相融，呈現生機勃勃的共生景象。",
-          scienceTag: "系統生態學",
-          scienceDetail: "當人類活動符合生態容受力並尊重自然演替，便能達成人與自然動態平衡的永續狀態。",
-          motif: "symbiosis",
-          image: "images/story/scene-14.jpg"
-        },
-        {
-          page: "15",
-          title: "翠苔新苗，契約長存",
-          plot: "護身符靜靜置於翠綠苔蘚與剛冒出的新樹苗旁，象徵人與自然的守護契約正式建立，並將代代相傳。",
-          scienceTag: "永續發展與代間倫理",
-          scienceDetail: "將生態智慧與山林資源管理能力跨世代移轉，實踐「山守人，人守山」的長遠願景。",
+          page: "12",
+          title: "五脈共生，契約長存",
+          plot: "綠意盎然的山脈全景中，五位山靈與人們交織共生；護身符靜置於翠綠苔蘚與新樹苗旁，象徵人與自然的守護契約正式建立並代代相傳。",
+          scienceTag: "系統生態學與永續發展",
+          scienceDetail: "當人類活動符合生態容受力，並將生態智慧與山林資源管理能力跨世代移轉，即實踐「山守人，人守山」的動態平衡永續狀態。",
           motif: "legacy",
-          image: "images/story/scene-15.jpg"
+          image: "images/story/scene-12.jpg"
         }
       ]
     }
@@ -324,12 +297,12 @@ const SITE_DATA = {
   works: {
     scroll: {
       name: "《與脈》龍鱗裝卷軸",
-      subtitle: "東方傳統旋風裝幀 × 15 頁全景畫卷",
+      subtitle: "東方傳統旋風裝幀 × 12 頁全景畫卷",
       specs: [
         { label: "裝幀形式", value: "東方傳統龍鱗裝（旋風裝卷軸）" },
         { label: "底卷尺寸", value: "約 110 cm × 42 cm" },
         { label: "單一鱗頁", value: "約 28 cm × 19 cm" },
-        { label: "頁數規模", value: "預計 15 頁（片）錯落黏貼" }
+        { label: "頁數規模", value: "預計 12 頁（片）錯落黏貼" }
       ],
       description: "參考《慈濟無量義經 龍鱗裝典藏》形制，收合時呈現古典卷軸造型，逐頁向左翻閱時頁片如龍鱗般錯位疊放；完全鋪平後則拼合成一幅壯闊的全景畫卷，營造步入臺灣山林步道的沉浸式閱讀體驗。"
     },

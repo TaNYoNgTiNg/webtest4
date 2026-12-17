@@ -512,11 +512,10 @@ button {
   padding-top: 6px;
 }
 
-/* 龍鱗篇章導覽列 */
+/* 龍鱗篇章導覽列（隨頁面自然捲動，不鎖定於頂部遮擋故事畫面） */
 .act-sticky-bar {
-  position: sticky;
-  top: var(--header-h);
-  z-index: var(--z-sticky);
+  position: relative;
+  z-index: 2;
   background: var(--c-pine);
   color: var(--c-frost);
   border-bottom: 1px solid rgba(250, 248, 245, 0.14);
@@ -565,7 +564,7 @@ button {
 /* 四幕敘事帶（依劇情氛圍切換：宣紙 → 深邃岩洞 → 純白聖境 → 回歸山林） */
 .story-act-band {
   padding: 88px 0;
-  scroll-margin-top: 132px;
+  scroll-margin-top: var(--header-h);
   border-bottom: 1px solid var(--c-border);
   position: relative;
 }
@@ -2174,7 +2173,7 @@ button {
 
 .scrolly-anchor {
   position: absolute;
-  top: 62%;
+  top: 67%;
   left: 0;
   width: 1px;
   height: 1px;
@@ -2224,19 +2223,14 @@ button {
   user-select: none;
 }
 
-/* 第一幕圖層順序與防穿幫預設縮放（錨定底邊，避免上移露出圖片底緣切邊） */
+/* 第一幕圖層順序（臺灣島嶼原比例呈現；轉場時對準中央群峰進行地圖俯衝放大穿透） */
 .s1-bg {
   z-index: 1;
-  transform: translate3d(0, 0, 0) scale(1.12);
+  transform: translate3d(0, 0, 0);
+  transform-origin: 54% 46%;
 }
 
-.s1-mg {
-  z-index: 2;
-  transform: translate3d(0, 0, 0) scale(1.06);
-  transform-origin: center bottom;
-}
-
-/* 第一幕左右飄動雲朵素材（1.png 位於山神後方天際、3.png 位於山神右側中景） */
+/* 常駐自動左右飄動雲朵群組 */
 .s1-drift-cloud {
   position: absolute;
   height: auto;
@@ -2246,39 +2240,66 @@ button {
   backface-visibility: hidden;
 }
 
-.s1-cloud-1 {
+.s1-ambient-1 {
   z-index: 2;
-  top: 9%;
-  left: 4%;
-  width: clamp(260px, 38vw, 560px);
-  opacity: 0.92;
-  animation: s1CloudDriftLR 15s ease-in-out infinite alternate;
+  top: 7%;
+  left: 3%;
+  width: clamp(190px, 24vw, 360px);
+  opacity: 0.88;
+  animation: s1CloudDriftLR 16s ease-in-out infinite alternate;
 }
 
-.s1-cloud-3 {
+.s1-ambient-2 {
+  z-index: 2;
+  top: 13%;
+  right: 4%;
+  width: clamp(160px, 20vw, 300px);
+  opacity: 0.84;
+  animation: s1CloudDriftRL 14s ease-in-out infinite alternate;
+}
+
+.s1-ambient-3 {
   z-index: 3;
-  top: 24%;
-  right: 5%;
-  width: clamp(210px, 28vw, 410px);
+  top: 52%;
+  left: 2%;
+  width: clamp(200px, 26vw, 380px);
+  opacity: 0.88;
+  animation: s1CloudDriftLR 19s ease-in-out infinite alternate;
+}
+
+.s1-ambient-4 {
+  z-index: 3;
+  bottom: 9%;
+  right: 3%;
+  width: clamp(220px, 28vw, 420px);
   opacity: 0.9;
-  animation: s1CloudDriftRL 12s ease-in-out infinite alternate;
+  animation: s1CloudDriftRL 17s ease-in-out infinite alternate;
+}
+
+.s1-ambient-5 {
+  z-index: 2;
+  top: 34%;
+  left: 58%;
+  width: clamp(140px, 16vw, 240px);
+  opacity: 0.72;
+  animation: s1CloudDriftLR 20s ease-in-out infinite alternate;
 }
 
 @keyframes s1CloudDriftLR {
   0% {
-    transform: translate3d(-42px, 0, 0);
+    transform: translate3d(-36px, 0, 0);
   }
   100% {
-    transform: translate3d(52px, -8px, 0);
+    transform: translate3d(44px, -6px, 0);
   }
 }
 
 @keyframes s1CloudDriftRL {
   0% {
-    transform: translate3d(46px, 0, 0);
+    transform: translate3d(40px, 0, 0);
   }
   100% {
-    transform: translate3d(-48px, 6px, 0);
+    transform: translate3d(-42px, 6px, 0);
   }
 }
 
@@ -2287,45 +2308,94 @@ button {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
 }
 
-.s1-fg-left {
-  z-index: 4;
-  transform: translate3d(0, 0, 0) scale(1.08);
-  transform-origin: left bottom;
+/* 共用手繪雲海層（覆蓋於第一、二幕之上，同時負責開場撥雲與一、二幕轉場收攏／再撥開） */
+.s1-opening-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.s1-fg-right {
-  z-index: 5;
-  transform: translate3d(0, 0, 0) scale(1.08);
-  transform-origin: right bottom;
+.s1-cloud-seal {
+  display: none;
 }
 
-/* 第二幕圖層順序與防穿幫預設縮放 */
-.s2-bg {
+.s1-part-cloud {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  backface-visibility: hidden;
+}
+
+.s1-tier-back {
   z-index: 1;
-  transform: translate3d(0, 0, 0) scale(1.12);
 }
 
-.s2-mg {
+.s1-tier-mid {
   z-index: 2;
-  transform: translate3d(0, 0, 0) scale(1.06);
-  transform-origin: right bottom;
 }
 
-.s2-fg {
+.s1-tier-front {
   z-index: 3;
-  transform: translate3d(0, 0, 0) scale(1.06);
-  transform-origin: left bottom;
+}
+
+/* 第二幕主視覺（scene/scene-2/2-2.png）與打雷全屏閃光特效 */
+.s2-main {
+  z-index: 1;
+  transform: translate3d(0, 0, 0) scale(1.04);
+  transform-origin: center bottom;
+}
+
+.s2-lightning-flash,
+.s2-lightning-surge {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 80% 30%,
+      rgba(255, 253, 240, 0.96) 0%,
+      rgba(255, 246, 214, 0.78) 38%,
+      rgba(244, 238, 224, 0.62) 72%,
+      rgba(235, 232, 226, 0.52) 100%
+    );
+  mix-blend-mode: screen;
+}
+
+.s2-lightning-flash::after,
+.s2-lightning-surge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 250, 236, 0.62);
+}
+
+.s2-lightning-flash {
+  animation: s2ThunderFlash 6s linear infinite;
+}
+
+@keyframes s2ThunderFlash {
+  0%, 18% { opacity: 0; }
+  19.8% { opacity: 0.72; }
+  21.6% { opacity: 0.14; }
+  23.4% { opacity: 0.9; }
+  30% { opacity: 0; }
+  100% { opacity: 0; }
 }
 
 /* 撥開迷霧穿越轉場層（純 CSS 徑向漸層，100% GPU 合成零延遲） */
 .mist-portal-layer {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 7;
   pointer-events: none;
   overflow: hidden;
 }
@@ -2528,8 +2598,12 @@ button {
     transform: none !important;
   }
 
-  .scrolly-scroll-cue {
+  .scrolly-scroll-cue,
+  .s1-opening-clouds,
+  .s2-lightning-flash,
+  .s2-lightning-surge {
     display: none;
+    animation: none;
   }
 }
 
@@ -2595,25 +2669,6 @@ button {
   display: block;
 }
 
-.autoscroll-speed-btn {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #f3e5ab;
-  background: rgba(250, 248, 245, 0.08);
-  border: 1px solid rgba(243, 229, 171, 0.25);
-  transition: background var(--dur-fast) ease;
-}
-
-.autoscroll-speed-btn:hover {
-  background: rgba(250, 248, 245, 0.18);
-}
-
 @media (max-width: 640px) {
   .autoscroll-dock {
     right: 14px;
@@ -2672,7 +2727,7 @@ button {
 .scroll-3d-stage {
   position: relative;
   perspective: 1400px;
-  min-height: 300px;
+  min-height: 368px;
   padding: 36px 16px 42px;
   display: flex;
   flex-direction: column;
@@ -2705,7 +2760,7 @@ button {
 .scroll-roller {
   position: relative;
   width: 24px;
-  height: 226px;
+  height: 298px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2755,20 +2810,33 @@ button {
   transform: translateX(var(--roller-spin, 0px));
 }
 
-/* 綾錦底卷（隨展開度平滑伸縮） */
+/* 綾錦底卷（隨展開度平滑伸縮，未展開處隱藏於右側卷軸內） */
 .scroll-backing-sheet {
   position: relative;
-  height: 194px;
-  width: var(--scroll-sheet-w, 560px);
+  height: 266px;
+  width: var(--scroll-sheet-w, 856px);
   background: linear-gradient(180deg, #ede5d4 0%, #f8f4ea 14%, #faf6ed 86%, #e7decb 100%);
-  box-shadow:
-    inset 18px 0 22px -12px rgba(26, 47, 45, 0.34),
-    inset -18px 0 22px -12px rgba(26, 47, 45, 0.38),
-    0 18px 34px rgba(29, 53, 51, 0.2);
+  box-shadow: 0 18px 34px rgba(29, 53, 51, 0.2);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transform-style: preserve-3d;
+}
+
+.scroll-backing-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 18;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 38, 36, 0.26) 0px,
+    rgba(24, 38, 36, 0.08) 10px,
+    transparent 24px,
+    transparent calc(100% - 28px),
+    rgba(24, 38, 36, 0.12) calc(100% - 12px),
+    rgba(24, 38, 36, 0.36) 100%
+  );
 }
 
 .scroll-silk-border {
@@ -2795,10 +2863,9 @@ button {
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 10px 14px;
+  padding: 10px 0 10px 14px;
   gap: 10px;
   overflow: hidden;
-  transform-style: preserve-3d;
 }
 
 .scroll-title-colophon {
@@ -2832,29 +2899,32 @@ button {
   color: var(--c-pine-deep);
 }
 
-/* 15 片立體龍鱗頁（平鋪時拼合成連續山水全景） */
+/* 12 片立體龍鱗頁（依 bg1.jpg 原圖 2137×617 比例 3.46:1 無拉伸、無擠壓展開） */
 .scroll-3d-stage .scroll-scales-track {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   padding: 0;
   background: none;
   border: none;
   box-shadow: none;
-  min-height: 146px;
-  transform-style: preserve-3d;
+  min-height: 224px;
 }
 
 .scroll-3d-stage .dragon-scale-leaf {
   position: relative;
-  width: 58px;
-  height: 138px;
+  width: 64px;
+  height: 221px;
+  margin-left: 0;
   border-radius: 2px;
   border: 1px solid rgba(164, 134, 82, 0.55);
   background-color: #faf6ec;
   background-image:
-    linear-gradient(90deg, rgba(43, 75, 72, 0.16) 0%, transparent 18%, transparent 85%, rgba(43, 75, 72, 0.08) 100%),
+    linear-gradient(90deg, rgba(43, 75, 72, 0.08) 0%, transparent 14%, transparent 88%, rgba(43, 75, 72, 0.05) 100%),
     url("background/bg1.jpg");
-  background-size: 100% 100%, 1500% 100%;
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 1200% auto;
   background-position: center, var(--pano-x, 0%) 50%;
   color: var(--c-pine-deep);
   display: flex;
@@ -2862,16 +2932,20 @@ button {
   justify-content: space-between;
   padding: 7px 5px;
   transform-origin: left center;
-  transform: rotateY(var(--leaf-angle, -24deg)) translateZ(0);
-  box-shadow: -5px 6px 14px rgba(20, 34, 33, 0.24);
+  transform: none;
+  box-shadow: 0 4px 10px rgba(20, 34, 33, 0.14);
   transition: transform 0.28s var(--ease-out), box-shadow 0.28s ease;
   flex-shrink: 0;
 }
 
+.scroll-3d-stage .dragon-scale-leaf.is-rolled {
+  pointer-events: none;
+}
+
 .scroll-3d-stage .dragon-scale-leaf:hover,
 .scroll-3d-stage .dragon-scale-leaf:focus-visible {
-  transform: rotateY(-38deg) translateY(-10px) translateZ(18px);
-  box-shadow: -10px 16px 24px rgba(20, 34, 33, 0.34);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 22px rgba(20, 34, 33, 0.28);
   z-index: 30;
 }
 
@@ -2932,20 +3006,24 @@ button {
 
 @media (max-width: 640px) {
   .scroll-3d-stage {
-    min-height: 250px;
+    min-height: 292px;
     padding: 24px 8px 30px;
   }
 
   .scroll-roller {
-    height: 192px;
+    height: 232px;
   }
 
   .scroll-backing-sheet {
-    height: 166px;
+    height: 204px;
+  }
+
+  .scroll-3d-stage .scroll-scales-track {
+    min-height: 162px;
   }
 
   .scroll-3d-stage .dragon-scale-leaf {
     width: 46px;
-    height: 116px;
+    height: 159px;
   }
 }

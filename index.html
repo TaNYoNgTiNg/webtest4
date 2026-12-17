@@ -74,11 +74,11 @@
             <h2 class="hero-kicker">當山脈的傷痕化作記憶，<br />人與自然重新立下守護契約。</h2>
             <p class="hero-lead">
               臺灣五大山脈形塑島嶼地貌、涵養水源並抵禦無數風雨；然而極端氣候與板塊震動，正讓山林佈滿裂痕。
-              跟隨一位誤入深山岩洞的獵人，展開十五頁龍鱗畫卷，走進百年地質記憶與生態修復的共生旅程。
+              跟隨一位誤入深山岩洞的獵人，展開十二頁龍鱗畫卷，走進百年地質記憶與生態修復的共生旅程。
             </p>
             <div class="hero-actions">
               <button class="btn-primary" type="button" id="btn-start-scroll">
-                <span>展開十五頁畫卷</span>
+                <span>展開十二頁畫卷</span>
                 <svg class="icon-inline" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M10 4v12m0 0l-4.5-4.5M10 16l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -87,7 +87,7 @@
             </div>
             <div class="hero-metrics" aria-label="故事卷軸概要">
               <div>
-                <span class="metric-num">15</span>
+                <span class="metric-num">12</span>
                 <span class="metric-label">龍鱗分鏡頁</span>
               </div>
               <div>
@@ -124,109 +124,51 @@
         <div id="act-2-entry" class="scrolly-anchor" aria-hidden="true"></div>
 
         <div class="sticky-camera">
-          <!-- ========== 第一幕圖層群組（scene/scene-1/） ========== -->
+          <!-- ========== 第一幕圖層群組（scene/scene-1/：滿版雲層撥開 → 臺灣群山島嶼＋自動飄動雲朵） ========== -->
           <div class="scene-group scene-1-group" id="scene-1-group">
-            <img src="scene/scene-1/bg.png" alt="第一幕遠山流雲與彩帶" class="parallax-layer s1-bg" />
-            <img src="scene/scene-1/1.png" alt="" class="s1-drift-cloud s1-cloud-1" aria-hidden="true" />
-            <img src="scene/scene-1/mg.png" alt="沉睡中的山脈巨靈老者" class="parallax-layer s1-mg" />
-            <img src="scene/scene-1/3.png" alt="" class="s1-drift-cloud s1-cloud-3" aria-hidden="true" />
+            <img src="scene/scene-1/Gemini_Generated_Image_d7570d43fc382539.jpeg" alt="遠古時代板塊隆起的臺灣島嶼與五大山脈" class="parallax-layer s1-bg" />
+
+            <!-- 常駐自動左右飄動雲朵群組 -->
+            <img src="scene/scene-1/cloud_1.png" alt="" class="s1-drift-cloud s1-ambient-1" aria-hidden="true" />
+            <img src="scene/scene-1/cloud_2.png" alt="" class="s1-drift-cloud s1-ambient-2" aria-hidden="true" />
+            <img src="scene/scene-1/cloud_3.png" alt="" class="s1-drift-cloud s1-ambient-3" aria-hidden="true" />
+            <img src="scene/scene-1/cloud_5.png" alt="" class="s1-drift-cloud s1-ambient-4" aria-hidden="true" />
+            <img src="scene/scene-1/cloud_1.png" alt="" class="s1-drift-cloud s1-ambient-5" aria-hidden="true" />
+
             <canvas id="spirit-particles" aria-hidden="true"></canvas>
-            <img src="scene/scene-1/fg-1.png" alt="左側前景青翠山坡" class="parallax-layer s1-fg-left" />
-            <img src="scene/scene-1/fg-2.png" alt="右側前景苔蘚山坡與古石" class="parallax-layer s1-fg-right" />
           </div>
 
-          <!-- ========== 第二幕圖層群組（scene/scene-2/，預先載入避免轉場瞬間解碼閃白） ========== -->
+          <!-- ========== 第二幕圖層群組（scene/scene-2/Gemini_Generated_Image_883d2fafd91eba21.jpeg ＋ 雷暴全屏閃光層） ========== -->
           <div class="scene-group scene-2-group" id="scene-2-group">
-            <img src="scene/scene-2/3-BG.png" alt="第二幕雲海群峰與金色光暈" class="parallax-layer s2-bg" />
-            <img src="scene/scene-2/3-MG.png" alt="右側峭壁古木枝葉" class="parallax-layer s2-mg" />
-            <img src="scene/scene-2/3-FG.png" alt="手持法杖遠望群山的旅人背影" class="parallax-layer s2-fg" />
+            <img src="scene/scene-2/Gemini_Generated_Image_883d2fafd91eba21.jpeg" alt="第二幕雷雨護民：山脈巨靈張開雙臂抵禦雷暴守護村落" class="parallax-layer s2-main" />
+            <div class="s2-lightning-flash" aria-hidden="true"></div>
+            <div class="s2-lightning-surge" id="s2-lightning-surge" aria-hidden="true"></div>
           </div>
 
-          <!-- ========== 撥開迷霧穿越轉場層（中式金線卷雲＋迷霧粒子，純 GPU 零濾鏡延遲） ========== -->
+          <!-- ========== 共用三層手繪雲海層（開場撥開 → 俯衝時向內收攏包覆 → 再次撥開進入第二幕） ========== -->
+          <div class="s1-opening-clouds" id="s1-opening-clouds" aria-hidden="true">
+            <div class="s1-cloud-seal"></div>
+          </div>
+
+          <!-- ========== 穿雲迷霧粒子層（於雲朵收攏穿越時點綴金砂水霧） ========== -->
           <div class="mist-portal-layer" id="mist-portal" aria-hidden="true">
-            <div class="mist-plume mist-center"></div>
-            <div class="mist-plume mist-left"></div>
-            <div class="mist-plume mist-right"></div>
-
-            <!-- 左側中式流雲祥雲 SVG -->
-            <svg class="chinese-cloud cloud-left" viewBox="0 0 680 540" fill="none" preserveAspectRatio="xMinYMid slice">
-              <defs>
-                <linearGradient id="cloudGradL" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.96" />
-                  <stop offset="65%" stop-color="#E6ECE9" stop-opacity="0.9" />
-                  <stop offset="100%" stop-color="#C8DAD5" stop-opacity="0.72" />
-                </linearGradient>
-                <linearGradient id="cloudGoldL" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#B99246" stop-opacity="0.75" />
-                  <stop offset="55%" stop-color="#E7CE8E" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="#C9A65C" stop-opacity="0.55" />
-                </linearGradient>
-              </defs>
-              <!-- 赭紅流雲彩帶 -->
-              <path d="M-40 165 C60 115, 190 120, 290 168 C360 200, 445 190, 520 155 C445 215, 345 225, 255 192 C160 156, 55 162, -40 205 Z" fill="rgba(164, 75, 59, 0.24)" />
-              <!-- 主祥雲雲體 -->
-              <path d="M-30 95 C45 62, 130 68, 185 112 C228 84, 298 88, 336 132 C388 124, 448 148, 466 196 C524 202, 568 244, 558 296 C548 346, 492 372, 434 366 C402 416, 326 442, 258 424 C205 462, 118 468, 56 436 L-30 436 Z" fill="url(#cloudGradL)" stroke="url(#cloudGoldL)" stroke-width="2.2" />
-              <!-- 雲頭卷渦金線 -->
-              <path d="M185 112 C162 128, 158 158, 178 176 C198 194, 232 186, 238 164 C242 146, 224 134, 208 144" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
-              <path d="M336 132 C314 152, 314 188, 342 204 C368 218, 404 204, 406 178 C408 158, 386 146, 368 160" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
-              <path d="M466 196 C432 214, 424 256, 452 280 C478 302, 520 288, 522 258 C524 236, 498 224, 480 240" stroke="url(#cloudGoldL)" stroke-width="2" stroke-linecap="round" />
-              <!-- 下層疊雲 -->
-              <path d="M-20 325 C48 282, 140 286, 198 326 C252 296, 334 306, 368 358 C422 364, 456 410, 438 456 C418 504, 348 522, 286 508 L-20 508 Z" fill="rgba(250, 246, 236, 0.88)" stroke="url(#cloudGoldL)" stroke-width="1.8" />
-              <path d="M198 326 C174 344, 174 378, 202 392 C228 404, 260 390, 260 366 C260 348, 240 340, 226 352" stroke="url(#cloudGoldL)" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-
-            <!-- 右側中式流雲祥雲 SVG -->
-            <svg class="chinese-cloud cloud-right" viewBox="0 0 680 540" fill="none" preserveAspectRatio="xMaxYMid slice">
-              <defs>
-                <linearGradient id="cloudGradR" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#FAF6EC" stop-opacity="0.96" />
-                  <stop offset="65%" stop-color="#E6ECE9" stop-opacity="0.9" />
-                  <stop offset="100%" stop-color="#C8DAD5" stop-opacity="0.72" />
-                </linearGradient>
-                <linearGradient id="cloudGoldR" x1="100%" y1="0%" x2="0%" y2="0%">
-                  <stop offset="0%" stop-color="#B99246" stop-opacity="0.75" />
-                  <stop offset="55%" stop-color="#E7CE8E" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="#C9A65C" stop-opacity="0.55" />
-                </linearGradient>
-              </defs>
-              <!-- 赭紅流雲彩帶 -->
-              <path d="M720 145 C620 100, 490 112, 390 162 C320 198, 235 190, 160 158 C235 218, 335 228, 425 194 C520 158, 625 162, 720 195 Z" fill="rgba(164, 75, 59, 0.24)" />
-              <!-- 主祥雲雲體 -->
-              <path d="M710 85 C635 55, 550 64, 495 108 C452 80, 382 86, 344 130 C292 122, 232 146, 214 196 C156 204, 112 246, 122 298 C132 348, 188 374, 246 368 C278 418, 354 444, 422 426 C475 464, 562 470, 624 438 L710 438 Z" fill="url(#cloudGradR)" stroke="url(#cloudGoldR)" stroke-width="2.2" />
-              <!-- 雲頭卷渦金線 -->
-              <path d="M495 108 C518 124, 522 154, 502 172 C482 190, 448 182, 442 160 C438 142, 456 130, 472 140" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
-              <path d="M344 130 C366 150, 366 186, 338 202 C312 216, 276 202, 274 176 C272 156, 294 144, 312 158" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
-              <path d="M214 196 C248 214, 256 256, 228 280 C202 302, 160 288, 158 258 C156 236, 182 224, 200 240" stroke="url(#cloudGoldR)" stroke-width="2" stroke-linecap="round" />
-              <!-- 下層疊雲 -->
-              <path d="M700 320 C632 278, 540 282, 482 322 C428 292, 346 304, 312 356 C258 362, 224 408, 242 454 C262 502, 332 520, 394 506 L700 506 Z" fill="rgba(250, 246, 236, 0.88)" stroke="url(#cloudGoldR)" stroke-width="1.8" />
-              <path d="M482 322 C506 340, 506 374, 478 388 C452 400, 420 386, 420 362 C420 344, 440 336, 454 348" stroke="url(#cloudGoldR)" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-
-            <!-- 迷霧微粒與金砂水霧粒子畫布 -->
             <canvas id="mist-particles"></canvas>
           </div>
 
           <!-- ========== 隨滾動浮現的兩幕敘事文字 ========== -->
           <div class="scrolly-text-container">
             <div class="scrolly-text-block" id="act1-text1">
-              <span class="scrolly-eyebrow">壹・太古隆起｜龍鱗裝 第 01 / 15 頁</span>
-              <h2>雲深不知處・巨靈初現</h2>
-              <p>遠古時代臺灣經板塊碰撞隆起，五大山脈化身為高大的山脈巨靈。千載流雲掠過蒼翠群峰，沉睡的山神在呼吸吐納間，與天地靈氣化為一體，靜靜守護土地。</p>
+              <span class="scrolly-eyebrow">壹・太古隆起｜龍鱗裝 第 01 / 12 頁</span>
+              <h2>蒼海隆脊・五脈初生</h2>
+              <p>太平洋上，<br />一座名為福爾摩沙的島嶼，在板塊碰撞中緩緩隆起，<br />五大山脈也隨之誕生，化作守護這片土地的巨靈。</p>
               <span class="scrolly-science-pill">板塊運動・歐亞板塊與菲律賓海板塊碰撞隆起</span>
             </div>
 
-            <div class="scrolly-text-block" id="act1-text2">
-              <span class="scrolly-eyebrow">壹・山靈守土｜龍鱗裝 第 02 / 15 頁</span>
-              <h2>張臂擋災・傷痕累累</h2>
-              <p>數百年來強震與颱風肆虐，五位山靈張開雙臂為村落抵禦災害，攔截狂風暴雨並承接地震應力，龐大身軀上因此留下無數深刻傷痕。</p>
-              <span class="scrolly-science-pill">防災地理・高山具天然水氣攔截與抗震屏障功能</span>
-            </div>
-
             <div class="scrolly-text-block scrolly-text-right" id="act2-text1">
-              <span class="scrolly-eyebrow">貳・撥霧入山｜龍鱗裝 第 03 / 15 頁</span>
-              <h2>群峰雲海・踏入深山</h2>
-              <p>穿過層層迷霧，旅人佇立於峭壁古木之側，凝望無邊雲海與連綿群峰。風起雲湧之間，一場突如其來的山洪驟雨即將揭開山脈百年的深層記憶。</p>
-              <span class="scrolly-science-pill">山區水文・陡坡地形與集中強降雨極易引發山洪</span>
+              <span class="scrolly-eyebrow">貳・百年護土｜龍鱗裝 第 02 / 12 頁</span>
+              <h2>風雨護民・山脊留痕</h2>
+              <p>數百年來，<br />強震、颱風與豪雨一次次來襲，<br />五大山脈在人們看不見的地方默默抵擋，<br />護住山下的安穩，卻也在身上留下道道傷痕。</p>
+              <span class="scrolly-science-pill">地形屏障・五大山脈長年阻擋颱風豪雨，卻承受地震與崩塌侵蝕</span>
             </div>
           </div>
 
@@ -237,7 +179,7 @@
         </div>
       </section>
 
-      <!-- 第二幕至第四幕：龍鱗裝故事卷軸（鱗頁 03 — 15） -->
+      <!-- 第二幕至第四幕：龍鱗裝故事卷軸（鱗頁 03 — 12） -->
       <div class="story-acts-wrapper" id="story-acts-container">
         <!-- 由 app.js 動態渲染 -->
       </div>
@@ -365,22 +307,30 @@
                   <svg class="icon-inline" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M6.5 4.8a.8.8 0 0 1 1.22-.68l8.1 5.2a.8.8 0 0 1 0 1.36l-8.1 5.2a.8.8 0 0 1-1.22-.68V4.8z" />
                   </svg>
-                  <span id="scroll-play-label">播放展開動畫</span>
+                  <span id="scroll-play-label">播放收合動畫</span>
                 </button>
                 <button type="button" class="sim-view-btn is-active" id="btn-scroll-3d" aria-pressed="true">
                   立體俯視
                 </button>
               </div>
 
-              <div class="sim-preset-group" role="group" aria-label="卷軸展開預設模式">
+              <div class="sim-preset-group" role="group" aria-label="卷軸模式切換">
                 <button type="button" class="sim-preset-btn" data-spread="0">收合卷軸</button>
-                <button type="button" class="sim-preset-btn is-active" data-spread="60">錯落翻閱</button>
-                <button type="button" class="sim-preset-btn" data-spread="100">全景展開</button>
+                <button type="button" class="sim-preset-btn is-active" data-spread="100">完全展開</button>
               </div>
 
               <div class="sim-controls">
-                <label for="scale-unroll-range" class="sim-state-label" id="sim-state-label">展開度 60%</label>
-                <input type="range" id="scale-unroll-range" min="0" max="100" value="60" />
+                <label for="scroll-spread-slider" class="sim-state-label">
+                  展開度 <strong id="scroll-spread-value">100%</strong>
+                </label>
+                <input
+                  id="scroll-spread-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="100"
+                  aria-label="調整龍鱗卷軸展開度"
+                />
               </div>
             </div>
 
@@ -394,7 +344,7 @@
                   <span class="roller-cap cap-bottom"></span>
                 </div>
 
-                <!-- 展開中的綾錦底卷與 15 片立體龍鱗頁 -->
+                <!-- 展開中的綾錦底卷與 12 片立體龍鱗頁 -->
                 <div class="scroll-backing-sheet" id="scroll-backing-sheet">
                   <div class="scroll-silk-border border-top" aria-hidden="true"></div>
                   <div class="scroll-inner-canvas">
@@ -403,7 +353,7 @@
                       <span class="colophon-text">與脈龍鱗卷</span>
                     </div>
                     <div class="scroll-scales-track" id="scroll-scales-track">
-                      <!-- 15 片錯落立體鱗頁由 app.js 動態生成 -->
+                      <!-- 12 片錯落立體鱗頁由 app.js 動態生成 -->
                     </div>
                   </div>
                   <div class="scroll-silk-border border-bottom" aria-hidden="true"></div>
@@ -425,7 +375,7 @@
             </div>
 
             <div class="sim-live-readout" id="sim-live-readout" aria-live="polite">
-              點擊「播放展開動畫」觀賞龍鱗卷軸自動展卷；移至任一鱗頁可模擬翻頁，點擊可直接跳轉至對應故事段落。
+              拖曳滑條可自由調整卷軸展開度，或點擊「收合卷軸 / 完全展開」快速切換；點擊任一鱗頁可跳轉至對應故事段落。
             </div>
           </div>
 
@@ -519,7 +469,6 @@
       </svg>
       <span id="autoscroll-label">自動捲動</span>
     </button>
-    <button type="button" class="autoscroll-speed-btn" id="btn-autoscroll-speed" aria-label="切換自動捲動速度">1x</button>
   </div>
 
   <!-- 引入 GSAP, ScrollTrigger 與 Lenis 平滑慣性滾動 -->
